@@ -75,20 +75,12 @@ child is worth opening, which is the only thing the descent needs from you.
 
 ## The memory log
 
-State lives in an append-only log, read and written only through the `memory`
-CLI. Never edit the log by hand.
+Read `references/procedures.md` § The memory log before the first `memory`
+command: the log, its twelve commands, what `memory kinds` alone reports, and
+how `--dir` reaches another repository's log. `memory state` reports the
+objectives in the log with each one's `root`, `parent`, `children` and `depth`.
 
-The surface is twelve commands and these are all of them: `init`, `add`,
-`link`, `query`, `search`, `areas`, `anchors`, `edges`, `state`, `promote`,
-`validate`, `kinds`. The steps below run the ones this skill needs and
-write the flags out at each call site, so there is no command here to go and
-discover. `memory kinds` stays worth running for what it alone reports: every
-valid record kind and edge type, and the count at which `query` starts
-withholding. `memory state` reports the objectives in the log with each one's
-`root`, `parent`, `children` and `depth`.
-
-A parent, a child or an `adr` in another repository is one flag away: `--dir`
-resolves the log of whichever repository the path sits in, so
+A parent, a child or an `adr` in another repository is one flag away:
 `memory query --dir <another-repo> --kind objective --current` lists that
 repository's objectives from here. The tree itself needs no flag — `state` reads
 parentage from every edge in the store, so a parent or a child in another
@@ -138,25 +130,10 @@ A trii repository has a second memory, and the log is not where it lives: sentri
 holds that repository's cases, hypotheses, proposals and causes, and a plan
 written without them can propose what sentrii already recorded as tried or
 refuted. So read it here, in this thread, beside the log — `explore` has no
-cerberus-gw tool and cannot make this call. Take the target's `owner/name` from
-`git -C <repo_root> remote get-url origin` by the rules of `memory`'s `RepoName`:
-GitHub only, the scheme or the `git@github.com:` prefix and a trailing `.git`
-stripped, lowercased. Only when it comes out `trii-co/<name>`, make one call:
-
-```
-mcp__cerberus-gw__sentrii_query
-entity: trii-co/<name>
-current: true
-edges: false
-fields: [id, kind, title, recorded_at]
-```
-
-`edges: false` is what lets the answer sit inline — the largest repository
-answers 8.5k characters without its edges and 73.7k with them — and there is no
-`limit` because `limit` keeps the oldest records and drops the newest. The records
-it answers go into the draft's `## Findings` beside `explore`'s, each cited as
-`sentrii:<id>` with its `recorded_at` date. When the read answers no records, say
-so in one line and go on without sentrii; never retry it without `edges`.
+cerberus-gw tool and cannot make this call. Follow `references/procedures.md`
+§ Reading sentrii for a trii repository, with `<repo_root>` = the target
+repository. The records it answers go into the draft's `## Findings` beside
+`explore`'s, each cited as `sentrii:<id>` with its `recorded_at` date.
 
 Then investigate before forming an opinion — launch the `explore` subagent
 rather than reading widely in this thread, so the main context stays free for
@@ -554,34 +531,14 @@ did.
 If a draft for that slug already exists, that slug belongs to another objective —
 two objectives can legitimately derive the same one — and writing there would
 overwrite somebody else's draft: pick a slug that distinguishes this objective, and
-put that same slug on the objective's line in step 7. Look in **both** locations,
-the new one first, and hang both off the root of the repository this draft is
-written under: `<root>` below is the absolute path `memory state` reports as
-`root`, on `current` and on every objective it lists, which step 1 already read.
-Paste it in literally — a relative pair resolves against whatever directory this
-turn's shell is standing in, which is how a slug that is taken comes back free.
-
-```bash
-sh -c 'for p in <root>/.ai-kit/plans/<slug>/draft-objective.md <root>/plans/<slug>/draft-objective.md; do
-  [ -f "$p" ] && { echo "$p"; exit 0; }
-done; exit 1'
-```
-
-`plans/<slug>/` at the repository root is where drafts were written before this
-moved, and the ones already there are not migrated — so the slug is taken if
-either path answers, while a new draft is always written under `.ai-kit/`.
-
-It prints the first path that exists and **exits 0 only when it found one**, which
-an `ls` over both paths does not: `ls` exits 1 whenever either argument is missing,
-so a draft that exists in one location comes back printed and failed at the same
-time, and the next edit that chains this with `&&` reads that as no draft. A root
-left unsubstituted reaches neither answer: the shell reads the bare `<root>` as a
-redirect, refuses the line as a syntax error — ``sh: -c: line 1: syntax error near
-unexpected token `<'`` — and exits 2 with nothing having run. That one fails loudly
-and whole, which is the better failure to have here: a slug never comes back free
-because the root was left in. Only exit 1 says the slug is free. The `sh -c`
-wrapper is not decoration either — nothing here says which shell this turn got,
-and a `for` loop written this way is not something every shell parses.
+put that same slug on the objective's line in step 7. Run the lookup in
+`references/procedures.md` § Finding a draft, with `<file>` =
+`draft-objective.md`, `<slug>` = the slug derived above, and `<root>` = the
+absolute `root` that step 1's `memory state` reported on `current` for the
+repository this draft is written under, pasted literally. Here its answer is read
+the other way round: exit 0, from either location, means the slug is taken; only
+exit 1 means it is free; exit 2 is not an answer. A new draft is always written
+under `.ai-kit/`, never under the legacy `plans/`.
 
 #### A parent objective's draft
 
@@ -1159,35 +1116,20 @@ attach all of it to what it came out of. That is a dozen records carrying
 multi-paragraph bodies, which is a script rather than a command line — so it is
 written as files and appended by commands that read them.
 
+Read `references/procedures.md` § Writing a batch and § Shell discipline: how
+the files are written and read, what a line carries, how its edges name their
+endpoints, and why no edge joins two entries of one file.
+
 **It is two files, in this order, and the order is forced.** Every record other
 than the objective carries a `derives_from` edge naming the objective it was
 written for, which is what makes "what did this objective leave open" a question
 the log answers rather than a judgment somebody makes at the close by reading
-titles. That edge names an id, so the objective has to be on disk before the
-lines pointing at it can be written — and one batch cannot do both halves, because
-`internal/memory/batch.go:96-100` says there is no way to draw an edge between two
-entries of the same batch: neither of them has an id a caller could write down. So
-the objective goes in alone and comes back with an id, and the id goes into the
-second file by hand.
-
-**Write both files with whatever writes files. Not with the shell.** One JSON
-object per line, each line carrying the fields `add`'s flags carry — `kind`,
-`title`, `body`, `slug`, `about`, `anchor` — plus the edges that line's record
-takes part in. No `echo`, no heredoc, no quoting to get wrong: a body with
-paragraphs in it is a JSON string, and the shell never sees it.
-
-That is the same precaution the rest of this file takes, applied where it matters
-most: **nothing here says which shell this turn got**, and three shapes vary
-between them — an assignment, `${braces}`, and a bare `<…>` that a shell may read
-as a redirect. A shell that refuses one of them refuses the whole block at parse
-time, with none of its lines having run. A dozen bodies going through a heredoc is
-a dozen chances to meet one of the three; a file the shell never opens has none.
+titles. That edge names an id one batch cannot give it, so the objective goes in
+alone and comes back with an id, and the id goes into the second file by hand.
 
 Both files hang off the root of the repository whose log this objective goes into
 — the same `<root>` step 5's lookup joined onto, the absolute path `memory state`
-reports as `root` — and you paste it in literally. A relative path resolves against
-whatever directory this turn's shell is standing in, so the file you wrote and the
-file this command reads are the same file only when the two happen to coincide.
+reports as `root` — pasted literally.
 
 First, `<root>/.ai-kit/plans/<objective-slug>/objective.jsonl`, holding exactly one
 line — the objective and nothing else:
@@ -1202,11 +1144,7 @@ memory add --plan <tree-slug> --batch "<root>/.ai-kit/plans/<objective-slug>/obj
 
 **Read the id off the row that command printed — the one whose kind is
 `objective` — and type it into the second file.** Never capture it: no
-`OBJ=$(memory add …)`, no substitution of any shape. An assignment of a command
-substitution is one of the shapes a shell may refuse outright, at parse time,
-before any line of the block has run, while a shell that accepts it runs the same
-text through — and the id is going into a file the shell never opens anyway. One
-you can read where you wrote it is one you can see is wrong.
+`OBJ=$(memory add …)`, no substitution of any shape.
 
 Then `<root>/.ai-kit/plans/<objective-slug>/records.jsonl`, one line per record,
 every one of them carrying that id:
@@ -1227,15 +1165,8 @@ already takes an edge of its own keeps it and takes this one alongside: a
 `decision` that settles a question carried in from an earlier turn carries its
 `answers` edge and its `derives_from` in the same array.
 
-**Every entry in one file is appended in one write, or none of them is.** A line
-the tool refuses refuses the whole batch, names the line and the field, and leaves
-the log exactly as it was — which is what makes a file of a dozen records safe to
-write at all. A dozen separate commands had the failure this log cannot undo: the
-third lands, the fourth is refused, and half a plan is on disk forever. That
-guarantee is per file and the split does not weaken it: the objective lands whole
-or not at all, and so do its records.
-
-So exit 1 on either command needs no repair, only a re-run of **that** command:
+Each file lands whole or not at all, so the objective does, and so do its
+records. Exit 1 on either command needs no repair, only a re-run of **that** command:
 nothing from its file landed, the file is still on disk, and the remedy is to fix
 the line the refusal named and run it again. Nothing is written twice, because
 nothing was written the first time.
@@ -1249,10 +1180,9 @@ again. Do not re-run the first. The objective is already in the log, an append-o
 log cannot take a duplicate back, and a second objective line would coin a second
 id that the records pointing at the first one do not name.
 
-**Each line's edges name one endpoint, and the line's own record is the other.**
-`"to"` says this record is the edge's source, which is what `derives_from` wants —
-the child derives from the parent whose id you already have, and every record in
-the second file derives from the objective the first one wrote.
+`derives_from` takes `"to"`: the child derives from the parent whose id you
+already have, and every record in the second file derives from the objective the
+first one wrote.
 
 `work` finds the draft by the record's slug, and passing `slug` is what makes
 that slug the draft directory's name too — one name, rather than two that have to
@@ -1324,12 +1254,9 @@ choices looks like one, and leave the invoking to the user.
 Tag every line's `about` with the areas and paths a future session would search
 by. A record nobody can find by filtering is a record nobody will read.
 
-`add --batch` prints `count`, how many edges went with it, and one row per record —
-id, kind, slug, title — and no bodies: they are already in the file you wrote. The
-first command prints a single row and its kind is `objective`: that id is what the
-second file's edges name and what step 8 reports to the user. Every command prints
-JSON on success and on failure alike, so check the exit code rather than scanning
-the text.
+The first command prints a single row and its kind is `objective`: that id is what
+the second file's edges name and what step 8 reports to the user. Judge both
+commands by their exit code, not by the text they printed.
 
 Leave the draft file and both batch files on disk. The draft is the human-readable
 form of what was agreed and the loop will want to look at it; the batch files are

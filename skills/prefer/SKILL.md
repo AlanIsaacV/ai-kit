@@ -197,16 +197,9 @@ skill; a human invokes it, and it records what they settle and stops.
 
 ## The memory log
 
-State lives in an append-only log, read and written only through the `memory`
-CLI. Never edit the log by hand.
-
-The surface is twelve commands and these are all of them: `init`, `add`,
-`link`, `query`, `search`, `areas`, `anchors`, `edges`, `state`, `promote`,
-`validate`, `kinds`. The steps below run the ones this skill needs and
-write the flags out at each call site, so there is no command here to go and
-discover. `memory kinds` stays worth running for what it alone reports: every
-valid record kind and edge type, and the count at which `query` starts
-withholding.
+Read [the shared procedures](references/procedures.md) § The memory log for the
+log, its twelve commands and what `memory kinds` reports; the steps below write out
+the flags of each command this skill runs.
 
 To read what another repository already recorded, pass `--dir` and point it
 there — `env -u AI_KIT_PLAN memory query --dir <another-repo> --kind preference`
@@ -939,9 +932,8 @@ env -u AI_KIT_PLAN memory link --type supersedes \
 
 There is no `NEW=$(…)` around the first command, and that is not an oversight —
 it is the same correction `ask` and `bootstrap` already carry for their target
-paths. **Nothing here says which shell this turn got**, and an assignment of a
-command substitution is one of the shapes a shell may reject outright, before any
-of the block's lines have run. The claim is about this shape and no wider one — the
+paths, stated in [the shared procedures](references/procedures.md) § Shell
+discipline. The claim is about this shape and no wider one — the
 `env -u AI_KIT_PLAN` prefix in front of both commands is a different construction
 and runs everywhere.
 
@@ -950,10 +942,8 @@ land in an append-only log, and the failure is not symmetric — the `add` half
 writes a durable `preference` and the `link` half never runs, leaving the area
 with two live answers and no way to take either back. That is precisely the state
 hard rule 7 exists to prevent, produced by the mechanism meant to prevent it.
-Nothing is lost by dropping the capture — a variable would not survive to the next command
-either — and `add` prints the whole record, so the id is on your screen at
-`.record.id`. Paste it. An id you can read in the command is an id you can see is
-wrong.
+`add` prints the whole record, so the id is on your screen at `.record.id`. Paste
+it.
 
 **This next sentence reports a measurement rather than stating a rule**, which is
 why it names shells at all: both commands were run in the form written above under

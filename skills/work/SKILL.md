@@ -63,31 +63,16 @@ run, and invoke `plan` for the one that is.
 
 ## The memory log
 
-Queries report their match count before handing over records, and withhold
-them above a threshold. When that happens, **narrow the query** — another
-`--about`, one `--kind` at a time — and do not raise the limit to make the wall
-of text appear. `--fields` and `--body-lines` are not a way out of this: the
-threshold counts what matched before any projection runs, so a withheld answer
-stays withheld however little of each record you asked for. What they change is
-the price of the records that do come back. If you genuinely need to read a lot
-of history, that is a job for a subagent, not for this context.
+Read `references/procedures.md` § The memory log: the twelve commands, what
+`memory kinds` alone reports, narrowing a withheld query rather than raising the
+limit, and `--dir` for another repository's log. The steps below run the ones
+this loop needs and write the flags out at each call site. If you genuinely need
+to read a lot of history, that is a job for a subagent, not for this context.
 
-The surface is twelve commands and these are all of them: `init`, `add`,
-`link`, `query`, `search`, `areas`, `anchors`, `edges`, `state`, `promote`,
-`validate`, `kinds`. The steps below run the ones this loop needs and
-write the flags out at each call site, so there is no command here to go and
-discover. `memory kinds` stays worth running for what it alone reports: every
-valid record kind and edge type, which record each state edge is allowed to
-point at, and the count at which `query` starts withholding.
-
-Another repository's records are one flag away: `--dir` resolves the log of
-whichever repository the path sits in, so
-`memory query --dir <another-repo> --kind adr,decision --current` answers out of
-that repository without this turn leaving its own. Reach for it when the surface
-this turn touches lives in more than one repository — an `adr` written next door
-binds this change exactly as much as a local one — and put `--repo-root` beside
-`--dir` on `anchors`, which is what lets the check read the cited lines out of
-that working tree.
+Reach for `--dir` when the surface this turn touches lives in more than one
+repository — an `adr` written next door binds this change exactly as much as a
+local one — and put `--repo-root` beside `--dir` on `anchors`, which is what lets
+the check read the cited lines out of that working tree.
 
 ## Steps
 
@@ -398,51 +383,18 @@ tree up front turns it back into the phase list this shape exists to avoid.
 ### 3 — Confirm the objective is executable, or send it back to `plan`
 
 Drafts live at `.ai-kit/plans/<objective-slug>/draft-objective.md`: one directory
-per objective. Take that slug from the objective record step 1 loaded — its own
-`slug` field, which `state` and `query` both report, not the `origin.plan` that
-names the tree — rather than deriving one from the title yourself. `plan` named
-the directory after that same field when it recorded the objective, and a
-derived name that lands one character off finds no draft and sends this step down
-the no-draft branch for an objective that has one.
+per objective. Find this one with `references/procedures.md` § Finding a draft,
+with `<file>` = `draft-objective.md`; `<slug>` = the objective record's own `slug`
+field that step 1 loaded, which `state` and `query` both report — not the
+`origin.plan` that names the tree, and not one derived from the title; and
+`<root>` = the `root` step 1's `memory state` printed on that objective, pasted
+literally. Step 1's `memory state` runs bare and lists only this repository's
+objectives, so for one whose log is somewhere else ask by id with
+`memory state --id <objective-id> --all`, which reports the `root` it needs.
 
-Both candidates hang off the objective's own repository root. `<root>` below is
-the `root` step 1's `memory state` printed on that objective — the absolute
-working-tree root of the log the objective is listed from — and you paste it in
-literally. That is what the join is for: an objective can live in another
-repository's log, and a relative pair resolves against whatever directory this
-turn's shell is standing in, which finds nothing and reads as no draft. Step 1's
-`memory state` runs bare and lists only this repository's objectives, so an
-objective whose log is somewhere else is not among them: ask for that one by id
-with `memory state --id <objective-id> --all`, which reads every log on this
-host and reports the `root` this join needs.
-
-Look in **both** locations under that root, the new one first, because
-`plans/<slug>/` at the repository root is where drafts were written before this
-moved and the ones already there are not migrated:
-
-```bash
-sh -c 'for p in <root>/.ai-kit/plans/<objective-slug>/draft-objective.md <root>/plans/<objective-slug>/draft-objective.md; do
-  [ -f "$p" ] && { echo "$p"; exit 0; }
-done; exit 1'
-```
-
-It prints the first path that exists, so `.ai-kit/` wins when both do — a slug can
-exist in both places, and the newer file is the one `plan` last wrote to. What it
-prints is absolute, and that is the path the subagents downstream are handed as
-`objective_draft`. **Exit 1 is the no-draft branch and exit 0 is not**, which is
-why this is not an `ls` over both paths: `ls` exits 1 whenever either argument is
-missing, so an objective whose draft sits in exactly one location looks found and
-failed at once, and the next edit that chains it with `&&` sends a draft that
-exists down the no-draft branch. A root left unsubstituted reaches neither branch:
-the shell reads the bare `<root>` as a redirect, refuses the line as a syntax
-error — ``sh: -c: line 1: syntax error near unexpected token `<'`` — and exits 2
-with nothing having run. That failure is loud and whole, which is the opposite of
-the one this block is built against, and it is the other half of the sentence
-above: exit 1 is the no-draft branch, exit 0 is not, and exit 2 is not an answer
-about drafts at all — so a caller that reads anything-but-1 as found takes an empty
-line for a path. The `sh -c` wrapper is not decoration either — nothing here says
-which shell this turn got, and a `for` loop written this way is not something
-every shell parses.
+The absolute path it prints is the one the subagents downstream are handed as
+`objective_draft`. **Exit 1 is the no-draft branch and exit 0 is not**, and exit 2
+is not an answer about drafts at all.
 
 `plan` wrote that file. Open it and check two things, and nothing else:
 
@@ -615,18 +567,12 @@ criteria means superseding the objective, not approving it again. The draft file
 is the mutable one, which is why step 3 leaves `## Acceptance criteria` alone on
 a resumption.
 
-`add` prints the whole record; the id is at `.record.id`. Every command prints
-JSON on success and on failure alike, so check the exit code rather than
-scanning the text.
-
-Neither this pair nor the blocker pair in step 5 wraps the write in
-`FREEZE=$(…)`, and that is not an oversight: an assignment of a command
-substitution is one of the shapes a shell may refuse, and it refuses the whole
-block at parse time before any of its lines have run, while a shell that accepts
-the shape runs the same block through — and nothing here tells the turn which one
-it has. The write and the edge are one run each, in that order, and nothing in this
-log undoes whichever of them already went in. Read the id and paste it: one you can
-read in the command is one you can see is wrong.
+`add` prints the whole record; the id is at `.record.id`. Check the exit code
+rather than scanning the text, and read the id and paste it: neither this pair
+nor the blocker pair in step 5 wraps the write in `FREEZE=$(…)`, for the reasons
+`references/procedures.md` § Shell discipline gives. The write and the edge are
+one run each, in that order, and nothing in this log undoes whichever of them
+already went in.
 
 ### 5 — Implement
 
@@ -826,8 +772,8 @@ When the wall is external — a credential, an upstream decision, someone else's
 release — record what is being waited on, as a question deriving from the
 objective, and say so on the objective. A question with no `derives_from` edge to
 the objective never shows in its `open_records`, and `add`'s flags draw no edge,
-so the question goes in as a one-line batch. Write the file with the
-file-writing tool, never a heredoc, at
+so the question goes in as a one-line batch, written as
+`references/procedures.md` § Writing a batch says, at
 `<root>/.ai-kit/plans/<objective-slug>/wall-<UTC timestamp>.jsonl` — a new name
 every time:
 
@@ -1231,15 +1177,10 @@ An answer with no entry in `objectives`, and the objective under `excluded`, mea
 the walk reached a superseded objective: the comparison does not run, and nothing
 stops before step 9.
 
-Open the root objective's draft the way step 3 finds one, with `root` and `slug`
-out of that entry pasted in literally. `root` there is the repository's path, not
-the root objective:
-
-```bash
-sh -c 'for p in <root>/.ai-kit/plans/<slug>/draft-objective.md <root>/plans/<slug>/draft-objective.md; do
-  [ -f "$p" ] && { echo "$p"; exit 0; }
-done; exit 1'
-```
+Open the root objective's draft the way step 3 finds one —
+`references/procedures.md` § Finding a draft, `<file>` = `draft-objective.md` —
+with `root` and `slug` out of that entry pasted in literally. `root` there is the
+repository's path, not the root objective.
 
 No draft, or a draft with no `## Request`, and there is no comparison to state:
 nothing stops, and step 9 follows. With one, say in chat what was asked, what is

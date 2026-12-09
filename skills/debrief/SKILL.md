@@ -57,11 +57,10 @@ State lives in an append-only log, read and written only through the `memory`
 CLI. Never edit the log by hand.
 
 Every placeholder in a command below is quoted, and that is a precaution rather
-than a habit: **nothing here says which shell this turn got**, and three shapes
-vary between them — an assignment, `${braces}`, and a bare `<…>` that a shell may
-read as a redirect. A shell that refuses one of them refuses the whole block at
-parse time, with none of its lines having run. A block written this way is one you
-can paste into whatever shell this turn happens to have.
+than a habit: a bare `<…>` is one of the shapes
+[the shared procedures](references/procedures.md) § Shell discipline names that a
+shell may refuse, whole block and all. A block written this way is one you can
+paste into whatever shell this turn happens to have.
 
 **The writes in step 6 name their tree with `--plan`.** The reads in steps 1 and
 3 do not, and they are prefixed `env -u AI_KIT_PLAN`: step 1 is looking for an
@@ -336,11 +335,9 @@ memory link --type met --from "<the objective id from step 1>" \
 ```
 
 Nothing captures the first command's output into a shell variable for the second,
-and that is not an oversight. An assignment of a command substitution is one of the
-shapes a shell may reject outright, *before any of the block's lines have run*,
-while a shell that accepts it runs the block through — and nothing tells you which
-shell this turn got. Nothing in an append-only log undoes whichever half already
-landed. An id you can read in the command is an id you can see is wrong.
+and that is not an oversight: [the shared procedures](references/procedures.md)
+§ Shell discipline says why, and nothing in an append-only log undoes whichever
+half already landed.
 
 `met` takes a `decision` or a `review-finding` as its justification, so the
 finding is enough on its own and no `decision` needs inventing to hold the edge.

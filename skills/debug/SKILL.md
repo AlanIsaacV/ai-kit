@@ -108,52 +108,35 @@ up right now the honest answer is no and the walk refuses the one case that work
 Nothing has to exist first — the `memory` CLI creates `.ai-kit/` on the first
 command that resolves a location, read or write.
 
-It is written bare, with no `LOOP_REPO=$(…)` around it, and that is not an
-oversight: **nothing in this turn says which shell it got**, and an assignment of a
-command substitution is one of the shapes a shell may refuse outright — at parse
-time, so that a block carrying it runs none of its lines. Nothing is lost by
-leaving it off — a variable would not survive to the next command either, and what
-this line is for is putting the path on stdout where you can read it and copy it.
+Run it and handle what it prints as `references/procedures.md` § Resolving the
+target repository says: written bare, empty output stops the skill, and never a
+`memory` call with `--dir` empty. Of that section's two flags this skill carries
+`--dir` alone, naming the loop repo. No block here captures one command's output
+for a later command, by `references/procedures.md` § Shell discipline.
 
-**Empty output means the derivation failed, and a failed derivation stops the
-skill.** `rev-parse` prints nothing on stdout when the path is missing or is not
-inside a git repository. Say so and ask, rather than proceeding:
+When the derivation prints nothing, say so and ask, rather than proceeding:
 
 > No puedo resolver el repo del loop desde `<the path>` — o no existe, o no está
 > dentro de un repositorio git. Decime la ruta absoluta del repo donde estás
 > llevando los objetivos y sigo desde ahí.
 
-Then take the answer, confirm the path printed, and use it. **What must never
-happen is a `memory` call with `--dir` empty**, because that is not an error: it
-falls straight back to resolving the log from the current directory — measured,
-exit 0. The refusal above covers a path that *is* passed and is not a repo; it
-never fires on the empty string, so this stop is the only thing between a `--dir`
-that lost its value and an investigation filed in the wrong repository.
+Then take the answer, confirm the path printed, and use it.
 
-That failure is worth stating in full, because it is what stops a later edit from
-dropping the flag as noise. Resolved from the current directory, the log is
-whatever is above cwd — so a `cd` into the repo under investigation, or step 4's
-bisect clone in scratch, redirects the write. And it is not only `add` that lands
-there: since every command **creates** the location it resolves, even a `query`
-leaves an `.ai-kit/` behind wherever cwd happens to be — a directory appearing in
-a tree hard rule 6 promises never to touch, and the hypotheses ending up in a log
-nobody will read again.
+An empty `--dir` is worth stating in full here, because it is what stops a later
+edit from dropping the flag as noise. Resolved from the current directory, the log
+is whatever is above cwd — so a `cd` into the repo under investigation, or step
+4's bisect clone in scratch, redirects the write. And it is not only `add` that
+lands there: since every command **creates** the location it resolves, even a
+`query` leaves an `.ai-kit/` behind wherever cwd happens to be — a directory
+appearing in a tree hard rule 6 promises never to touch, and the hypotheses ending
+up in a log nobody will read again.
 
-`<loop-repo>` in the commands below is a placeholder for the path this derivation
-prints — the same notation as `<tree-slug>` and `<area>`, and not a variable
-anything sets. **Substitute that absolute path into every command**: each command
-runs in its own shell, so nothing carries the value forward for you.
-
-The notation is what makes forgetting survivable. `--dir "$LOOP_REPO"` left
-unsubstituted is `--dir ""`, which is the silent fallback above — exit 0, in
-whatever repository cwd happens to sit in. `--dir <loop-repo>` left unsubstituted
-is not a command at all: the shell reads `<` as a redirection, the command fails
-with a non-zero exit, and `memory` never runs. Which failure you get differs by
-shell and by where the placeholder falls in the line; the measured exits and
-messages are in the log. It is the same reasoning step 4's scratch path is
-spelled in, one section down. A path you can read in the command is a path you
-can see is wrong. Leave the brackets unquoted: `--dir "<loop-repo>"` parses, so
-the command runs unsubstituted and the brackets stop nothing.
+`<loop-repo>` in the commands below is the placeholder for that path — the same
+notation as `<tree-slug>` and `<area>` — substituted into every command. Leave
+its brackets unquoted: `--dir "<loop-repo>"` parses, so the command runs
+unsubstituted and the brackets stop nothing, while a bare `<loop-repo>` fails as a
+redirect. It is the same reasoning step 4's scratch path is spelled in, one
+section down.
 
 `memory kinds` lists every valid record kind and edge type. The kind this skill
 writes is `hypothesis`, and it is the only one it writes: a confirmed root cause
@@ -219,27 +202,13 @@ is different from a step that was skipped.
 On a trii repository the log is half of what was already ruled out: sentrii
 records that repository's cases, hypotheses and causes, and an investigation that
 never looks there re-tests a cause somebody already confirmed or refuted. Read it
-in this thread, beside the two reads above. Take the repository under
-investigation's `owner/name` from `git -C <repo_root> remote get-url origin` by
-the rules of `memory`'s `RepoName` — GitHub only, the scheme or the
-`git@github.com:` prefix and a trailing `.git` stripped, lowercased — and only when
-it comes out `trii-co/<name>`, make one call:
-
-```
-mcp__cerberus-gw__sentrii_query
-entity: trii-co/<name>
-current: true
-edges: false
-fields: [id, kind, title, recorded_at]
-```
-
-`edges: false` keeps the answer small enough to hold inline, and there is no
-`limit` because `limit` keeps the oldest records and drops the newest. Put what it
-answers beside the hypotheses and `wont-fix` you just read, each record cited as
-`sentrii:<id>` with its `recorded_at` date, and weigh it the same way: a cause
-sentrii recorded on this surface is a strong first hypothesis or a branch already
-walked. Name it in the same one line. When it answers no records, say so there and
-go on without sentrii; never retry it without `edges`.
+in this thread, beside the two reads above. Follow `references/procedures.md`
+§ Reading sentrii for a trii repository, with `<repo_root>` = the repository under
+investigation, not `<loop-repo>`. Put what it answers beside the hypotheses and
+`wont-fix` you just read, each record cited as `sentrii:<id>` with its
+`recorded_at` date, and weigh it the same way: a cause sentrii recorded on this
+surface is a strong first hypothesis or a branch already walked. Name it in the
+same one line, and when it answers no records, say so there.
 
 #### When `plan` invoked you
 

@@ -124,8 +124,10 @@ skill; a human invokes it, and it answers and stops.
 
 ## The memory log
 
-State lives in an append-only log, read and written only through the `memory`
-CLI. Never edit the log by hand.
+Read `references/procedures.md` § The memory log before the first `memory`
+command: the log, its twelve commands, what `memory kinds` alone reports, and how
+`--dir` reaches another repository's log, which is how a question about one
+repository gets answered with what was settled in another.
 
 ### The one directory that decides everything: the target repository
 
@@ -135,86 +137,34 @@ not the log of the repo this session happens to have started in. A claim about h
 some code works belongs next to that code; filed anywhere else it is a fact nobody
 will ever query for.
 
-So settle the target once, at step 1, as an absolute path:
+So settle the target once, at step 1, as an absolute path, the way
+`references/procedures.md` § Resolving the target repository says: the bare
+`git -C … rev-parse --show-toplevel`, the stop on empty output, the `--dir` and
+`--repo-root` pair on every command that accepts each, and the `bad_scope` stop.
+**No block in this skill captures one command's output for a later command**, by
+`references/procedures.md` § Shell discipline; step 7's pair, where a write and
+the edge that qualifies it are two runs, is where that matters most.
 
-```bash
-git -C "<the path the user named, or the session's cwd>" rev-parse --show-toplevel
-```
-
-It is written bare, with no `TARGET=$(…)` around it, and that is not an oversight:
-**nothing in this turn says which shell it got**, and an assignment of a command
-substitution is one of the shapes a shell may refuse outright. Nothing is lost by
-leaving it off — a variable would not survive to the next command either, and what
-this line is for is putting the path on stdout where you can read it and copy it.
-**No block in this skill captures one command's output for a later command**, for
-that same reason: a shell that refuses the shape refuses it at parse time, so none
-of the block's lines have run, while a shell that accepts it runs the block
-through. Step 7's pair, where a write and the edge that qualifies it are two runs,
-is where that matters most.
-
-**Empty output means the derivation failed, and a failed derivation stops the
-skill.** `rev-parse` prints nothing on stdout when the path is missing or is not
-inside a git repository. Say so and ask, rather than proceeding:
+When the derivation prints nothing, say so and ask, rather than proceeding:
 
 > No puedo resolver el repo desde `<the path>` — o no existe, o no está dentro de
 > un repositorio git. Decime la ruta absoluta del repo sobre el que querés la
 > respuesta y sigo desde ahí.
 
-Then take the answer, confirm the path printed, and use it. **What must never
-happen is a `memory` call with `--dir` empty**, because an empty `--dir` is not a
-refusal — it resolves the log from the current directory instead, which on step 6
-means `add` filing the record under a different repository, at exit 0, with
-nothing in the output saying which one. And not only on step 6: every command
-creates the location it resolves, so a read with the flag dropped leaves an
-`.ai-kit/` in that repository too. The refusal
-below covers a path that *is* passed and is not a repo; it never fires on the empty
-string, so this stop is the only thing standing between a mistyped path and a claim
-about one repository filed in another.
+Then take the answer, confirm the path printed, and use it. An empty `--dir` on
+step 6 would file a claim about one repository in another, at exit 0.
 
-`<target-repo>` in the commands below is a placeholder for the path this
-derivation prints — the same notation as `<area>` and `<path-prefix>`, and not a
-variable anything sets. **Substitute that absolute path literally into every
-command**: each command runs in its own shell, so nothing carries the value
-forward for you.
+`<target-repo>` in the commands below is the placeholder for that path — the same
+notation as `<area>` and `<path-prefix>` — substituted literally into every
+command. Leave its brackets unquoted, including when it looks inconsistent beside
+the quoted `git -C` line: `--dir "<target-repo>"` parses, so the command runs
+unsubstituted and the brackets stop nothing, while a bare `<target-repo>` fails as
+a redirect.
 
-The notation is what makes forgetting survivable. `--dir "$TARGET"` left
-unsubstituted is `--dir ""`, which is the silent fallback above — exit 0, in
-whatever repository cwd happens to sit in. `--dir <target-repo>` left
-unsubstituted is not a command at all: the shell reads `<` as a redirection, the
-command fails with a non-zero exit, and `memory` never runs. Which failure you
-get differs by shell and by where the placeholder falls in the line; the measured
-exits and messages are in the log. A path you can read in the command is a path
-you can see is wrong. Leave the brackets unquoted — including when it looks
-inconsistent beside the quoted `git -C` line above: `--dir "<target-repo>"`
-parses, so the command runs unsubstituted and the brackets stop nothing.
-
-Two flags carry the target, and both appear on every command that accepts them:
-
-- **`--dir <target-repo>`** resolves *which log* — the records filed under
-  `<repo>`. Accepted by `query`, `search`, `anchors`, `edges`, `add`, `link`.
-- **`--repo-root <target-repo>`** resolves *which working tree* the anchors are
-  relative to and read from. Accepted by `anchors` and `add`, and by nothing else
-  — do not put it on `query` or `link`, which refuse an undefined flag.
-
-`--repo-root` defaults to the repo the log lives in, so on the same-repo case the
-two coincide and writing both looks redundant. Write both anyway. The pair then
-reads identically whether the target is this repo or somebody else's checkout,
-which means the cross-repo case is not a different command that somebody has to
-remember to assemble under pressure — and neither value is ever left to be
-resolved from wherever the shell happens to be standing.
-
-Two measured behaviours of the target directory, so neither surprises you:
-
-- **A directory that is not inside a git repository is refused**: exit 1 with
-  `code: bad_scope`, "not inside a git repository". That is a stop, and the honest
-  response is to say the path is not a repo and ask for the right one — not to
-  retry from somewhere else.
-- **A git repository with no log yet returns `count: 0` at exit 0, and creates
-  `<repo>/.ai-kit/` while answering** — the directory and the `.gitignore` that
-  hides it, and nothing else. Which means `count: 0` still cannot distinguish
-  *nobody wrote anything about this* from *nothing was ever written here at
-  all*. Never report the second: what you know is that the query came back
-  empty, and that is what to say.
+A git repository with no log yet answers `count: 0`, so `count: 0` cannot
+distinguish *nobody wrote anything about this* from *nothing was ever written here
+at all*. Never report the second: what you know is that the query came back empty,
+and that is what to say.
 
 ### What this skill writes, and under what
 
@@ -238,21 +188,6 @@ The one other record this skill writes is an `adjustment`, by step 8 and only on
 its trigger. It is not a claim about the code and does not go under
 `repo-questions`: it is the person's request, so it goes under the plan of the
 objective it touches, or under none.
-
-The surface is twelve commands and these are all of them: `init`, `add`,
-`link`, `query`, `search`, `areas`, `anchors`, `edges`, `state`, `promote`,
-`validate`, `kinds`. The steps below run the ones this skill needs and
-write the flags out at each call site, so there is no command here to go and
-discover. `memory kinds` stays worth running for what nothing else reports:
-every valid record kind and edge type, and the count above which `query`
-withholds the records it matched.
-
-`--dir` reaches past `<target-repo>` too: it resolves whichever repository the
-path sits in, so `memory query --dir <another-repo> --kind adr,decision` reads
-that repository's log while this session stays where it is. That is how a
-question about one repository gets answered with what was settled in another, and
-the pair above is the whole of the reach — `--dir` for the log, `--repo-root`
-beside it on `anchors`, so the cited lines are read out of that working tree.
 
 ## Steps
 
@@ -457,26 +392,11 @@ A trii repository keeps part of its rationale outside this log: sentrii records 
 cases, hypotheses, proposals and causes, and an answer about what went wrong there
 that never asks sentrii leaves out what it recorded. Ask it here, in this thread,
 with the log's questions — `explore` has no cerberus-gw tool, and step 4 does not
-always run. Take the target's `owner/name` from
-`git -C <target-repo> remote get-url origin` by the rules of `memory`'s `RepoName`
-— GitHub only, the scheme or the `git@github.com:` prefix and a trailing `.git`
-stripped, lowercased — and only when it comes out `trii-co/<name>`, make one call:
-
-```
-mcp__cerberus-gw__sentrii_query
-entity: trii-co/<name>
-current: true
-edges: false
-fields: [id, kind, title, recorded_at]
-```
-
-`edges: false` keeps the answer small enough to hold inline, and there is no
-`limit` because `limit` keeps the oldest records and drops the newest. Treat what
-it answers the way you treat the log's catalogue above: pick the records that bear
-on the question, and cite each as `sentrii:<id>` with its `recorded_at` date, the
-third form rule 2 accepts. Name sentrii among what you consulted, whatever it
-returned. When it answers no records, say so and go on without it; never retry it
-without `edges`.
+always run. Follow `references/procedures.md` § Reading sentrii for a trii
+repository, with `<repo_root>` = `<target-repo>`. Treat what it answers the way
+you treat the log's catalogue above: pick the records that bear on the question,
+and cite each as `sentrii:<id>` with its `recorded_at` date, the third form rule 2
+accepts. Name sentrii among what you consulted, whatever it returned.
 
 ### 4 — Ask the code, through `explore`
 
@@ -746,7 +666,8 @@ memory state --dir <target-repo> --id <objective-id>
 Two that could be it are one `AskUserQuestion`; none, and the adjustment derives
 from nothing.
 
-Write one line with the file-writing tool into scratch outside the target repo:
+Write one line with the file-writing tool into scratch outside the target repo,
+as `references/procedures.md` § Writing a batch says:
 a title of one line, in English, saying the change they asked for; a body quoting
 them verbatim and naming the question it came up under; `about` the areas it
 touches, the same tags step 6 would use; and a `derives_from` edge to the

@@ -87,8 +87,8 @@ improvable is `evaluate`'s reading against what the change itself declares.
 
 Every value crosses from one command to the next by being read and pasted. **No
 block here captures one command's output for another**, and none assigns a
-variable: nothing says which shell this turn got, and a shell that refuses one of
-those shapes refuses the whole block before any of its lines has run.
+variable; [the shared procedures](references/procedures.md) § Shell discipline
+says why.
 
 `<target-repo>` is the path step 1 prints, substituted literally into every command
 and left unquoted, so that a command that forgot it cannot run at all. Every other
