@@ -108,11 +108,12 @@ up right now the honest answer is no and the walk refuses the one case that work
 Nothing has to exist first — the `memory` CLI creates `.ai-kit/` on the first
 command that resolves a location, read or write.
 
-Run it and handle what it prints as `references/procedures.md` § Resolving the
-target repository says: written bare, empty output stops the skill, and never a
-`memory` call with `--dir` empty. Of that section's two flags this skill carries
-`--dir` alone, naming the loop repo. No block here captures one command's output
-for a later command, by `references/procedures.md` § Shell discipline.
+Run it and handle what it prints as
+`references/procedures/resolving-the-target-repository.md` says: written bare,
+empty output stops the skill, and never a `memory` call with `--dir` empty. Of
+that section's two flags this skill carries `--dir` alone, naming the loop repo.
+No block here captures one command's output for a later command, by
+`references/procedures/shell-discipline.md`.
 
 When the derivation prints nothing, say so and ask, rather than proceeding:
 
@@ -202,10 +203,10 @@ is different from a step that was skipped.
 On a trii repository the log is half of what was already ruled out: sentrii
 records that repository's cases, hypotheses and causes, and an investigation that
 never looks there re-tests a cause somebody already confirmed or refuted. Read it
-in this thread, beside the two reads above. Follow `references/procedures.md`
-§ Reading sentrii for a trii repository, with `<repo_root>` = the repository under
-investigation, not `<loop-repo>`. Put what it answers beside the hypotheses and
-`wont-fix` you just read, each record cited as `sentrii:<id>` with its
+in this thread, beside the two reads above. Follow
+`references/procedures/reading-sentrii.md`, with `<repo_root>` = the repository
+under investigation, not `<loop-repo>`. Put what it answers beside the hypotheses
+and `wont-fix` you just read, each record cited as `sentrii:<id>` with its
 `recorded_at` date, and weigh it the same way: a cause sentrii recorded on this
 surface is a strong first hypothesis or a branch already walked. Name it in the
 same one line, and when it answers no records, say so there.

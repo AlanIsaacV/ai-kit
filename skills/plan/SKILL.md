@@ -75,7 +75,7 @@ child is worth opening, which is the only thing the descent needs from you.
 
 ## The memory log
 
-Read `references/procedures.md` § The memory log before the first `memory`
+Read `references/procedures/the-memory-log.md` before the first `memory`
 command: the log, its twelve commands, what `memory kinds` alone reports, and
 how `--dir` reaches another repository's log. `memory state` reports the
 objectives in the log with each one's `root`, `parent`, `children` and `depth`.
@@ -130,8 +130,8 @@ A trii repository has a second memory, and the log is not where it lives: sentri
 holds that repository's cases, hypotheses, proposals and causes, and a plan
 written without them can propose what sentrii already recorded as tried or
 refuted. So read it here, in this thread, beside the log — `explore` has no
-cerberus-gw tool and cannot make this call. Follow `references/procedures.md`
-§ Reading sentrii for a trii repository, with `<repo_root>` = the target
+cerberus-gw tool and cannot make this call. Follow
+`references/procedures/reading-sentrii.md`, with `<repo_root>` = the target
 repository. The records it answers go into the draft's `## Findings` beside
 `explore`'s, each cited as `sentrii:<id>` with its `recorded_at` date.
 
@@ -532,7 +532,7 @@ If a draft for that slug already exists, that slug belongs to another objective 
 two objectives can legitimately derive the same one — and writing there would
 overwrite somebody else's draft: pick a slug that distinguishes this objective, and
 put that same slug on the objective's line in step 7. Run the lookup in
-`references/procedures.md` § Finding a draft, with `<file>` =
+`references/procedures/finding-a-draft.md`, with `<file>` =
 `draft-objective.md`, `<slug>` = the slug derived above, and `<root>` = the
 absolute `root` that step 1's `memory state` reported on `current` for the
 repository this draft is written under, pasted literally. Here its answer is read
@@ -1116,7 +1116,8 @@ attach all of it to what it came out of. That is a dozen records carrying
 multi-paragraph bodies, which is a script rather than a command line — so it is
 written as files and appended by commands that read them.
 
-Read `references/procedures.md` § Writing a batch and § Shell discipline: how
+Read `references/procedures/writing-a-batch.md` and
+`references/procedures/shell-discipline.md`: how
 the files are written and read, what a line carries, how its edges name their
 endpoints, and why no edge joins two entries of one file.
 

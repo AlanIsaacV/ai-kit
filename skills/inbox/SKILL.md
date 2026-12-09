@@ -81,8 +81,9 @@ fill with records that are almost all already deployed or already dead.
    of the objective it touches or with no plan when it touches none.
    Never the log of whatever repository this session happens to be standing in.
 8. **A batch file is written with the file-writing tool, never a heredoc, and a
-   write is judged by its exit status, then read back** — `references/procedures.md`
-   § Writing a batch and § Shell discipline say why. The user's words go into
+   write is judged by its exit status, then read back** —
+   `references/procedures/writing-a-batch.md` and
+   `references/procedures/shell-discipline.md` say why. The user's words go into
    that file verbatim.
 9. **`ask` is for how something works, and only when the user asks that.**
    Explaining an item is its draft, its instructions and its records; the code is
@@ -100,7 +101,7 @@ This skill reads across every log and writes into one at a time, so the log a
 write goes to is always named on the command: `--dir <root>` for a repository's
 log, `--scope user` for the user log. `<root>`, `<objective-id>`, `<plan>` and the
 other bracketed names below are placeholders for values a previous command printed
-— **paste each one in literally** (`references/procedures.md` § Shell discipline).
+— **paste each one in literally** (`references/procedures/shell-discipline.md`).
 Leave the brackets unquoted: a placeholder left in is then a shell redirect that
 fails loudly rather than a `--dir ""` that silently writes into whichever
 repository the shell is standing in.
@@ -211,11 +212,12 @@ Take the id off the listing, and read the objective whole:
 memory state --all --id <objective-id>
 ```
 
-Its draft is found exactly the way `work` finds it: `references/procedures.md`
-§ Finding a draft, with `<file>` = `draft-objective.md`, `<root>` = that answer's
-`root`, and `<slug>` = the objective's own `slug` — not its `plan`, which names
-the tree. Exit 0 printed the path; **exit 1 is the no-draft answer and exit 2 is
-not an answer at all** — it is an unsubstituted placeholder the shell refused.
+Its draft is found exactly the way `work` finds it:
+`references/procedures/finding-a-draft.md`, with `<file>` = `draft-objective.md`,
+`<root>` = that answer's `root`, and `<slug>` = the objective's own `slug` — not
+its `plan`, which names the tree. Exit 0 printed the path; **exit 1 is the
+no-draft answer and exit 2 is not an answer at all** — it is an unsubstituted
+placeholder the shell refused.
 The handed-over instructions sit beside the draft, looked for the same way with
 `<file>` = `manual-checks.md`.
 
@@ -432,7 +434,7 @@ not mean — changes the list and gets shown again.
 
 #### Write it as one batch
 
-Write the batch file as `references/procedures.md` § Writing a batch says, under
+Write the batch file as `references/procedures/writing-a-batch.md` says, under
 the objective's own directory, at `<root>/.ai-kit/plans/<objective-slug>/inbox-<UTC timestamp>.jsonl`.
 That directory is ignored by the repository's git, so the file leaves nothing in
 its `git status`; the legacy `<root>/plans/` is not ignored and never gets one. A

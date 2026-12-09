@@ -197,7 +197,7 @@ skill; a human invokes it, and it records what they settle and stops.
 
 ## The memory log
 
-Read [the shared procedures](references/procedures.md) § The memory log for the
+Read [the memory log](references/procedures/the-memory-log.md) for the
 log, its twelve commands and what `memory kinds` reports; the steps below write out
 the flags of each command this skill runs.
 
@@ -932,8 +932,9 @@ env -u AI_KIT_PLAN memory link --type supersedes \
 
 There is no `NEW=$(…)` around the first command, and that is not an oversight —
 it is the same correction `ask` and `bootstrap` already carry for their target
-paths, stated in [the shared procedures](references/procedures.md) § Shell
-discipline. The claim is about this shape and no wider one — the
+paths, stated in
+[the shell discipline](references/procedures/shell-discipline.md). The claim is
+about this shape and no wider one — the
 `env -u AI_KIT_PLAN` prefix in front of both commands is a different construction
 and runs everywhere.
 

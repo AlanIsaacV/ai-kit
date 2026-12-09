@@ -87,7 +87,7 @@ improvable is `evaluate`'s reading against what the change itself declares.
 
 Every value crosses from one command to the next by being read and pasted. **No
 block here captures one command's output for another**, and none assigns a
-variable; [the shared procedures](references/procedures.md) § Shell discipline
+variable; [the shell discipline](references/procedures/shell-discipline.md)
 says why.
 
 `<target-repo>` is the path step 1 prints, substituted literally into every command

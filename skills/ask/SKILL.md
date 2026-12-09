@@ -124,7 +124,7 @@ skill; a human invokes it, and it answers and stops.
 
 ## The memory log
 
-Read `references/procedures.md` § The memory log before the first `memory`
+Read `references/procedures/the-memory-log.md` before the first `memory`
 command: the log, its twelve commands, what `memory kinds` alone reports, and how
 `--dir` reaches another repository's log, which is how a question about one
 repository gets answered with what was settled in another.
@@ -138,11 +138,11 @@ some code works belongs next to that code; filed anywhere else it is a fact nobo
 will ever query for.
 
 So settle the target once, at step 1, as an absolute path, the way
-`references/procedures.md` § Resolving the target repository says: the bare
+`references/procedures/resolving-the-target-repository.md` says: the bare
 `git -C … rev-parse --show-toplevel`, the stop on empty output, the `--dir` and
 `--repo-root` pair on every command that accepts each, and the `bad_scope` stop.
 **No block in this skill captures one command's output for a later command**, by
-`references/procedures.md` § Shell discipline; step 7's pair, where a write and
+`references/procedures/shell-discipline.md`; step 7's pair, where a write and
 the edge that qualifies it are two runs, is where that matters most.
 
 When the derivation prints nothing, say so and ask, rather than proceeding:
@@ -392,8 +392,8 @@ A trii repository keeps part of its rationale outside this log: sentrii records 
 cases, hypotheses, proposals and causes, and an answer about what went wrong there
 that never asks sentrii leaves out what it recorded. Ask it here, in this thread,
 with the log's questions — `explore` has no cerberus-gw tool, and step 4 does not
-always run. Follow `references/procedures.md` § Reading sentrii for a trii
-repository, with `<repo_root>` = `<target-repo>`. Treat what it answers the way
+always run. Follow `references/procedures/reading-sentrii.md`, with
+`<repo_root>` = `<target-repo>`. Treat what it answers the way
 you treat the log's catalogue above: pick the records that bear on the question,
 and cite each as `sentrii:<id>` with its `recorded_at` date, the third form rule 2
 accepts. Name sentrii among what you consulted, whatever it returned.
@@ -667,7 +667,7 @@ Two that could be it are one `AskUserQuestion`; none, and the adjustment derives
 from nothing.
 
 Write one line with the file-writing tool into scratch outside the target repo,
-as `references/procedures.md` § Writing a batch says:
+as `references/procedures/writing-a-batch.md` says:
 a title of one line, in English, saying the change they asked for; a body quoting
 them verbatim and naming the question it came up under; `about` the areas it
 touches, the same tags step 6 would use; and a `derives_from` edge to the

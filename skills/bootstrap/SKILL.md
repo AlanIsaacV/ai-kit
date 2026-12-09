@@ -116,7 +116,7 @@ four things that cannot be read are asked once in step 3.
 
 ## The memory log
 
-Read `references/procedures.md` § The memory log before the first `memory`
+Read `references/procedures/the-memory-log.md` before the first `memory`
 command: the log, its twelve commands, what `memory kinds` alone reports, and how
 `--dir` reaches another repository's log.
 
@@ -130,11 +130,11 @@ nobody will ever query for, and the `CLAUDE.md` this skill writes would be
 pointing at an empty log.
 
 So settle the target once, at step 1, as an absolute path, the way
-`references/procedures.md` § Resolving the target repository says: the bare
+`references/procedures/resolving-the-target-repository.md` says: the bare
 `git -C … rev-parse --show-toplevel`, the stop on empty output, the `--dir` and
 `--repo-root` pair on every command that accepts each, and the `bad_scope` stop.
 No block in this skill captures one command's output for a later command, by
-`references/procedures.md` § Shell discipline.
+`references/procedures/shell-discipline.md`.
 
 When the derivation prints nothing, say so and ask, rather than proceeding:
 

@@ -63,7 +63,7 @@ run, and invoke `plan` for the one that is.
 
 ## The memory log
 
-Read `references/procedures.md` § The memory log: the twelve commands, what
+Read `references/procedures/the-memory-log.md`: the twelve commands, what
 `memory kinds` alone reports, narrowing a withheld query rather than raising the
 limit, and `--dir` for another repository's log. The steps below run the ones
 this loop needs and write the flags out at each call site. If you genuinely need
@@ -383,7 +383,7 @@ tree up front turns it back into the phase list this shape exists to avoid.
 ### 3 — Confirm the objective is executable, or send it back to `plan`
 
 Drafts live at `.ai-kit/plans/<objective-slug>/draft-objective.md`: one directory
-per objective. Find this one with `references/procedures.md` § Finding a draft,
+per objective. Find this one with `references/procedures/finding-a-draft.md`,
 with `<file>` = `draft-objective.md`; `<slug>` = the objective record's own `slug`
 field that step 1 loaded, which `state` and `query` both report — not the
 `origin.plan` that names the tree, and not one derived from the title; and
@@ -570,7 +570,7 @@ a resumption.
 `add` prints the whole record; the id is at `.record.id`. Check the exit code
 rather than scanning the text, and read the id and paste it: neither this pair
 nor the blocker pair in step 5 wraps the write in `FREEZE=$(…)`, for the reasons
-`references/procedures.md` § Shell discipline gives. The write and the edge are
+`references/procedures/shell-discipline.md` gives. The write and the edge are
 one run each, in that order, and nothing in this log undoes whichever of them
 already went in.
 
@@ -773,7 +773,7 @@ release — record what is being waited on, as a question deriving from the
 objective, and say so on the objective. A question with no `derives_from` edge to
 the objective never shows in its `open_records`, and `add`'s flags draw no edge,
 so the question goes in as a one-line batch, written as
-`references/procedures.md` § Writing a batch says, at
+`references/procedures/writing-a-batch.md` says, at
 `<root>/.ai-kit/plans/<objective-slug>/wall-<UTC timestamp>.jsonl` — a new name
 every time:
 
@@ -1178,7 +1178,7 @@ the walk reached a superseded objective: the comparison does not run, and nothin
 stops before step 9.
 
 Open the root objective's draft the way step 3 finds one —
-`references/procedures.md` § Finding a draft, `<file>` = `draft-objective.md` —
+`references/procedures/finding-a-draft.md`, `<file>` = `draft-objective.md` —
 with `root` and `slug` out of that entry pasted in literally. `root` there is the
 repository's path, not the root objective.
 

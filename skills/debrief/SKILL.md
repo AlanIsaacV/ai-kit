@@ -58,7 +58,7 @@ CLI. Never edit the log by hand.
 
 Every placeholder in a command below is quoted, and that is a precaution rather
 than a habit: a bare `<…>` is one of the shapes
-[the shared procedures](references/procedures.md) § Shell discipline names that a
+[the shell discipline](references/procedures/shell-discipline.md) names that a
 shell may refuse, whole block and all. A block written this way is one you can
 paste into whatever shell this turn happens to have.
 
@@ -335,9 +335,9 @@ memory link --type met --from "<the objective id from step 1>" \
 ```
 
 Nothing captures the first command's output into a shell variable for the second,
-and that is not an oversight: [the shared procedures](references/procedures.md)
-§ Shell discipline says why, and nothing in an append-only log undoes whichever
-half already landed.
+and that is not an oversight:
+[the shell discipline](references/procedures/shell-discipline.md) says why, and
+nothing in an append-only log undoes whichever half already landed.
 
 `met` takes a `decision` or a `review-finding` as its justification, so the
 finding is enough on its own and no `decision` needs inventing to hold the edge.
