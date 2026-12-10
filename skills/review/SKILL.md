@@ -14,25 +14,15 @@ Put one change in front of the person who has to decide on it, in one report the
 can decide from without asking anything afterwards: what the change is and how it
 works, what it reaches outside its repository, what it was tested with, what it
 left undone, the rules it assumes and what can go wrong. What escapes a review is
-rarely a line. It is something the change takes for granted about the data or the
-business, often inherited from code the change never mentions, so a diff read
-carefully still does not show it. And a rule
-read alone does not show it either: without what the change is for and how it
-works, the reader knows what to look at and not whether it matters.
+rarely a line but something the change takes for granted, often inherited from code
+it never mentions.
 
-This skill is the door and the orchestrator. It settles the repository, resolves
-the input to a base and a head, sorts the commits into topics and stops on a map
-of them when there are two or more and none was named, puts the code and the diff
-in a temporary directory, reads what the change says it is for, launches
-`explore`, `rules`, `evaluate` and `outside` in parallel over that directory,
-reads the why from the reviewed repository's log and the CI from GitHub, checks
-what came back, runs `evidence`, cleans up and prints the report. The four agents read and return, and
-none of them sees the evidence, the log or the CI.
+This skill is the door and the orchestrator. The four agents it launches read and
+return, and none of them sees the evidence, the log or the CI.
 
-It shares a name with the `review` agent and is not that agent. `work` step 7
-launches `review` over code an agent wrote, against an objective, and it returns
-findings on the code. This skill needs no objective; what it reports as missing or
-improvable is `evaluate`'s reading against what the change itself declares.
+It is not the `review` agent `work` step 7 launches: this skill needs no
+objective, and what it reports as missing or improvable is `evaluate`'s reading
+against what the change itself declares.
 
 ## Hard rules
 
@@ -43,25 +33,23 @@ improvable is `evaluate`'s reading against what the change itself declares.
    `git status`, which refreshes the index behind your back.
 2. **The log is read and never written, and only the reviewed repository's.**
    `memory query` and `memory search` against `<target-repo>`, and no other
-   `memory` subcommand. Any `memory` read creates `<target-repo>/.ai-kit/` while it
-   answers, with a `.gitignore` inside holding `*` that keeps it out of
-   `git status`. That directory is the one thing this skill leaves in the reviewed
-   repository, and it is accepted. The export is never a `--dir`: it is not a git
-   repository, `memory` refuses it, and the log belongs to the repository anyway.
+   `memory` subcommand. The `<target-repo>/.ai-kit/` any `memory` read creates,
+   gitignored from inside, is the one thing this skill leaves there, and it is
+   accepted. The export is never a `--dir`: it is not a git repository and
+   `memory` refuses it.
 3. **A stop launches nothing.** A ref that does not exist, a range with no changes,
    a topic that is not on the map or has no files, and a PR that cannot be read
    each end the run with a message naming what failed, before any agent starts.
    So does a map of topics waiting for the person to name one.
 4. **The agents read only the temporary directory, with one exception.**
    `explore`, `rules`, `evaluate` and `outside` get no path to the reviewed
-   repository, which is the one place this differs from what the runtime says
-   about `repo_root`: an agent with no path to the target cannot write to it.
-   `explore` is told not to use the code graph, whose index describes a checkout
-   and not the reviewed commit. The log and the CI are read by this skill, never
-   by an agent. The exception is `outside`, the only agent that reads beyond the
-   temporary directory, and only through the read tools the host exposes, each
-   called only when its own description says it reads and writes nothing
-   anywhere. It runs no shell, so no command line reaches anything from it.
+   repository, unlike the runtime's `repo_root`: an agent with no path to the
+   target cannot write to it. `explore` is told not to use the code graph, whose
+   index describes a checkout and not the reviewed commit. The log and the CI are
+   read by this skill, never by an agent. The exception is `outside`, which reads
+   beyond the temporary directory only through the read tools the host exposes,
+   each called only when its own description says it reads and writes nothing
+   anywhere, and runs no shell.
 5. **Nothing from the reviewed code runs.** No build, no tests, no install, no
    script it ships, here or in any agent. What was tested is read off the test
    files and the CI, never learned by running them.
@@ -74,8 +62,8 @@ improvable is `evaluate`'s reading against what the change itself declares.
    this repository.
 9. **It reports and stops.** No verdict, no recommendation to merge or not, no fix
    and no replacement code. What is missing and what could be better are
-   `evaluate`'s findings against the declared intent, each with its reasoning, for
-   the person to weigh; they are not a grade. The decision is the person's.
+   `evaluate`'s reasoned findings against the declared intent, not a grade: the
+   decision is the person's.
 10. **Conversation in the user's language; everything written to disk in English.**
     The agents answer in English and you put the report in their language.
 11. **A check that did not run never reads as clean.** An agent that failed, a log
@@ -92,7 +80,8 @@ says why.
 
 `<target-repo>` is the path step 1 prints, substituted literally into every command
 and left unquoted, so that a command that forgot it cannot run at all. Every other
-placeholder is quoted.
+placeholder is quoted. `<ai-kit clone>` is the clone root the runtime reference
+resolves: two directories above this skill's directory, symlinks followed.
 
 ## Steps
 
@@ -151,8 +140,7 @@ git -C <target-repo> merge-base "<A>" "<B>"
 ```
 
 On `<ref>`, the head is that commit and the base is its merge-base with the
-repository's default branch, which needs finding, because nothing local says it
-for certain. Candidates, in this order: what the first command prints, then
+repository's default branch, which nothing local names for certain. Candidates, in this order: what the first command prints, then
 `origin/main`, `origin/master`, `main` and `master`, keeping those the second one
 lists.
 
@@ -168,12 +156,10 @@ commit is the base**:
 git -C <target-repo> merge-base "<candidate>" "<head>"
 ```
 
-`origin/HEAD` comes first and is still only a candidate, because it is written at
-clone time and nothing keeps it current. It can name a branch abandoned long ago
-that shares no history with what is under review, and then `merge-base` prints
-nothing and exits non-zero, which is what rejects it. Pasting an empty base into a
-diff would compare the head against the working tree instead, and at exit 0. When
-no candidate prints a commit:
+`origin/HEAD` is only a candidate: written at clone time, it can name a branch
+that shares no history with the head, and then `merge-base` prints nothing, which
+rejects it. Never paste an empty base: the diff would silently run against the
+working tree. When no candidate prints a commit:
 
 > No encontré la rama por defecto de `<target-repo>` contra `<ref>`. Pasame un rango
 > `base..head` y sigo.
@@ -190,9 +176,8 @@ default branch itself lands here too, since its merge-base is its own tip.
 > No hay cambios entre `<base>` y `<head>`: no hay nada que revisar y no lancé ningún
 > agente.
 
-Otherwise say in one line what you are about to read, then go on. It is a readback
-and not a question, and it is where a wrong base shows up, as a file count nobody
-expected:
+Otherwise say in one line what you are about to read, then go on. It is a readback,
+not a question: a wrong base shows up there as a file count nobody expected:
 
 > Reviso `<ref o rango>`: base `<base corta>` (`<de dónde salió>`), head
 > `<head corta>`, `<N>` archivos.
@@ -229,18 +214,16 @@ addition, so the total here can run one above the readback's count for each
 rename.
 
 The map reads git's output from the temporary directory step 3 fills, so that
-directory is made here, before the map, and step 3 uses it:
+directory is made here, before the map:
 
 ```bash
 mktemp -d
 ```
 
 `<work-dir>` is the path it printed, pasted literally from here on. If that path
-sits under `<target-repo>`, stop: the temporary directory has to be outside the
-reviewed repository. It is the only place this skill writes, apart from the
-`.ai-kit/` that step 6's log read leaves in the reviewed repository under rule 2,
-and every run that made it removes it at step 10, a run that stops before step 3
-included.
+sits under `<target-repo>`, stop: it has to be outside the reviewed repository. It
+is the only place this skill writes, apart from rule 2's `.ai-kit/`, and every run
+that made it removes it at step 10, a run that stops before step 3 included.
 
 The map is computed here on every run, from git and nothing else. Git writes what
 the map reads to three files in `<work-dir>`:
@@ -254,325 +237,54 @@ git -C <target-repo> log --merges --format=%h "<base>..<head>" > "<work-dir>/map
 **When this block fails, go to step 10's cleanup and stop**, repeating the error,
 with no agent launched.
 
-The program below reads those three files and runs no command, and the map it
-prints is never written anywhere. Pass it inline, as it stands; if it has to go in
-a file, that file is `<work-dir>/map.awk` and nowhere else. With no topic named it
+The program `<ai-kit clone>/skills/review/map.awk` reads those three files and
+runs no command, and the map it prints is never written anywhere. Run it from
+there, as it stands, never copied or retyped. With no topic named it
 runs with `show="rows"` and an empty `topic`; with one named, with `show="pick"`
 and `topic` set to `<names>` as written. `label`, `base`, `from` and `head` are
 what the readback names and the program cannot work out: the ref, range or PR as
 the person wrote it, the short base, where the base came from, and the short head.
 
 ```bash
-awk -v dir="<work-dir>" -v show="<rows, or pick when a topic was named>" -v topic="<names, or nothing>" -v label="<ref, rango o PR>" -v base="<base corta>" -v from="<de dónde salió>" -v head="<head corta>" 'BEGIN {
-  sfile = dir "/map-status.txt"
-  while ((getline line < sfile) > 0) {
-    tab = index(line, "\t")
-    path = substr(line, tab + 1)
-    status[path] = substr(line, 1, 1)
-    order[++n] = path
-  }
-  close(sfile)
-  lfile = dir "/map-log.txt"
-  while ((getline line < lfile) > 0) {
-    if (substr(line, 1, 1) == "\001") {
-      tab = index(line, "\t")
-      hash[++nc] = substr(line, 2, tab - 2)
-      subject = substr(line, tab + 1)
-      if (match(subject, /^[A-Za-z]+ ?\([^() ]+\)!?:/)) {
-        s = substr(subject, index(subject, "(") + 1)
-        scope[nc] = tolower(substr(s, 1, index(s, ")") - 1))
-        scoped = 1
-      }
-      continue
-    }
-    if (line == "") continue
-    split(line, f, "\t")
-    path = substr(line, length(f[1]) + length(f[2]) + 3)
-    k = split(path, seg, "/")
-    key = (k >= 3) ? seg[1] "/" seg[2] : (k == 2) ? seg[1] : "raiz"
-    if (!((nc, key) in weight)) keys[nc, ++nkeys[nc]] = key
-    weight[nc, key] += (f[1] == "-" ? 0 : f[1]) + (f[2] == "-" ? 0 : f[2])
-    if (path in status) touched[nc, ++ntouched[nc]] = path
-  }
-  close(lfile)
-  for (c = 1; c <= nc; c++) {
-    t = hash[c]
-    if (c in scope) t = scope[c]
-    else if (!scoped) {
-      best = -1
-      for (i = 1; i <= nkeys[c]; i++) {
-        key = keys[c, i]
-        if (weight[c, key] > best || (weight[c, key] == best && key < t)) { t = key; best = weight[c, key] }
-      }
-    }
-    if (!(t in commits)) names[++m] = t
-    sep = (t in commits) ? " " : ""
-    commits[t] = commits[t] sep hash[c]
-    ncommits[t]++
-    for (i = 1; i <= ntouched[c]; i++) {
-      line = touched[c, i]
-      if ((t, line) in has) continue
-      has[t, line] = 1
-      files[t]++
-      if (status[line] == "A") added[t]++
-      else if (status[line] == "D") deleted[t]++
-      else modified[t]++
-      sep = (line in owners) ? " " : ""
-      owners[line] = owners[line] sep t
-      nowners[line]++
-    }
-  }
-  for (i = 1; i <= n; i++) {
-    p = order[i]
-    if (nowners[p] < 2) continue
-    k = split(owners[p], o, " ")
-    for (j = 1; j <= k; j++) shared[o[j]]++
-  }
-  for (i = 2; i <= m; i++) {
-    x = names[i]
-    for (j = i - 1; j >= 1 && (files[names[j]] + 0 < files[x] + 0 || (files[names[j]] + 0 == files[x] + 0 && names[j] > x)); j--) names[j + 1] = names[j]
-    names[j + 1] = x
-  }
-  rows = m
-  for (i = 1; i <= n; i++) {
-    p = order[i]
-    if (p in owners) continue
-    owners[p] = "sin-tema"
-    has["sin-tema", p] = 1
-    files["sin-tema"]++
-    if (status[p] == "A") added["sin-tema"]++
-    else if (status[p] == "D") deleted["sin-tema"]++
-    else modified["sin-tema"]++
-  }
-  if (files["sin-tema"] > 0) {
-    names[++rows] = "sin-tema"
-    mfile = dir "/map-merges.txt"
-    while ((getline line < mfile) > 0) {
-      sep = ("sin-tema" in ncommits) ? " " : ""
-      commits["sin-tema"] = commits["sin-tema"] sep line
-      ncommits["sin-tema"]++
-    }
-    close(mfile)
-  }
-  for (i = 1; i <= rows; i++) if (files[names[i]] > 0) {
-    valid[names[i]] = 1
-    list = list (list == "" ? "" : ", ") "`" names[i] "`"
-  }
-  if (topic in valid) picked[++np] = topic
-  else {
-    k = split(topic, w, ",")
-    for (i = 1; i <= k; i++) {
-      x = w[i]
-      gsub(/^ +| +$/, "", x)
-      if (x != "" && !(x in named)) picked[++np] = x
-      named[x] = 1
-    }
-  }
-  delete named
-  ok = (np > 0)
-  for (i = 1; i <= np; i++) {
-    named[picked[i]] = 1
-    if (!(picked[i] in valid)) ok = 0
-  }
-  if (show != "export" && m < 2) print "fewer than two topics: the change is reviewed whole"
-  if (show == "rows" && m >= 2) {
-    bar = "\174"
-    hdr = "@ Tema @ Commits @ Archivos @ Nuevos @ Modificados @ Borrados @ Compartidos @"
-    rule = "@---@---@---@---@---@---@---@"
-    fmt = "@ `%s` @ %d: %s @ %d @ %d @ %d @ %d @ %d @\n"
-    gsub(/@/, bar, hdr)
-    gsub(/@/, bar, rule)
-    gsub(/@/, bar, fmt)
-    print hdr
-    print rule
-    for (i = 1; i <= rows; i++) {
-      t = names[i]
-      c = commits[t]
-      gsub(/[^ ]+/, "`&`", c)
-      printf fmt, t, ncommits[t], c, files[t], added[t], modified[t], deleted[t], shared[t]
-    }
-  }
-  if (show == "pick" && m >= 2 && !ok) print "no such topic; valid names: " list
-  if (show == "pick" && m >= 2 && ok) {
-    for (i = 1; i <= np; i++) {
-      tl = tl (i > 1 ? ", " : "") "`" picked[i] "`"
-      hl = hl (hl == "" || commits[picked[i]] == "" ? "" : " ") commits[picked[i]]
-    }
-    for (i = 1; i <= n; i++) {
-      p = order[i]
-      k = split(owners[p], o, " ")
-      in_union = 0
-      outside = 0
-      for (j = 1; j <= k; j++) {
-        if (o[j] in named) in_union = 1
-        else outside = 1
-      }
-      if (in_union) { nfiles++; if (outside) nshared++ }
-    }
-    print "topics: " tl
-    print "files: " nfiles + 0
-    print "shared: " nshared + 0
-    print "commits: " hl
-    print "Reviso `" label "`, " (np > 1 ? "temas" : "tema") " " tl ": base `" base "` (`" from "`), head `" head "`, `" nfiles + 0 "` archivos del tema, `" nshared + 0 "` compartidos con otros temas."
-  }
-  if (show == "export") {
-    printf "" > (dir "/topics.txt")
-    for (i = 1; i <= n; i++) {
-      p = order[i]
-      k = split(owners[p], o, " ")
-      others = ""
-      in_union = 0
-      for (j = 1; j <= k; j++) {
-        if (o[j] in named) in_union = 1
-        else others = others (others == "" ? "" : " ") o[j]
-      }
-      if (in_union) print p > (dir "/changed.txt")
-      if (others != "") print p "\t" others > (dir "/topics.txt")
-    }
-  }
-}'
+awk -v dir="<work-dir>" -v show="<rows, or pick when a topic was named>" -v topic="<names, or nothing>" -v label="<ref, rango o PR>" -v base="<base corta>" -v from="<de dónde salió>" -v head="<head corta>" -f "<ai-kit clone>/skills/review/map.awk"
 ```
 
 With fewer than two topics it prints one line, `fewer than two topics: the change
-is reviewed whole`, in either shape. With two or more and `show="rows"` it prints
-the map itself, as the markdown table the person sees: a header, a separator and
-one row per topic, largest first and `sin-tema` last, each with the topic, its
-commits counted and listed by short hash, its files, how many of them were added,
-modified and deleted, and how many are shared. With two or more and `show="pick"`
-it prints what the topics named add up to and the topic's readback, or the line
-that stops the run. **Every cell and every value is the program's.** The table goes to the person as it was
-printed, pasted whole and verbatim: no row is retyped, reordered, recomputed or
-rounded, no cell is filled from anything but that output, and no table is ever
-written by hand from the git output. Step 3 runs the same program with
-`show="export"`, over the same three files, and that is the only other place it
-runs.
+is reviewed whole`, in either shape. With two or more, `show="rows"` prints the
+map as the markdown table the person sees, one row per topic, largest first and
+`sin-tema` last, and `show="pick"` prints what the topics named add up to and the
+topic's readback, or the line that stops the run. **Every cell and every value is
+the program's.** The table goes to the person pasted whole and verbatim: no row
+retyped, reordered, recomputed or rounded, and no table ever written by hand from
+the git output. Step 3 runs the same program with `show="export"`, the only other
+place it runs.
 
 - **The one line** means a single topic, or none. The change is reviewed exactly
   as it is today: the readback above, then step 3, and a `tema` named with it
   changes nothing. On a PR that is the PR reviewed whole, as **A PR** says.
-- **A table and no topic named**: say the readback above, then the map, then ask
-  which topic to review, and stop, after step 10's cleanup has removed
-  `<work-dir>`. Nothing has been exported and no agent has been launched. First
-  this line:
-
-  > Temas por scope de commit, o por directorio cuando ningún commit trae scope;
-  > `sin-tema` junta los archivos que sólo trajo un merge. Cada uno se revisa
-  > sobre el diff final `<base corta>..<head corta>` reducido a sus archivos; un
-  > archivo compartido entra en cada tema que lo tocó.
-
-  then the table, every line the program printed, as it printed it, and then the
-  question:
-
-  > ¿Qué tema reviso? Pedímelo como `review <ref, rango o PR> tema <nombre>`, o
-  > como `tema <nombre>,<nombre>` para revisar varios juntos en un solo reporte.
-
-  An answer that names one or several of them is that request: start again from
-  step 2 with `tema <names>` added to the input, so the map is computed again.
-- **A topic named** runs the program with `show="pick"`, and what it prints
-  decides the path.
-
-  Several names separated by commas are one topic: the union of their files and
-  of their commits, reviewed in one report. A file that only topics named
-  together touched is not shared on that report, since every topic that touched
-  it is under review. `sin-tema` can be named alone or with others.
-
-  **A line starting `no such topic; valid names:` stops the run** after step
-  10's cleanup, and no agent is launched. It is what the program prints when a name is not on the map or its
-  row has no files, and what follows the colon is every name with files, as the
-  `Tema` column shows them. Paste that list, as printed, into the message:
-
-  > No hay archivos del tema `<names>` en `<ref, rango o PR>`. Los temas que
-  > puedo revisar son: <la lista que imprimió el programa, tal cual>. No lancé
-  > ningún agente.
-
-  **Otherwise it prints five lines**: `topics:` with the names as the readback and
-  the report write them, `files:` with the files of the union, `shared:` with how
-  many of them a topic outside the named ones also touched, `commits:` with the
-  short hashes of the union's commits, which step 4 pastes, and last the topic's
-  readback, the line starting `Reviso`. It is this one, with `tema` for one name
-  and `temas` for several, `<topics>`, `<files>` and `<shared>` the values of the
-  lines above it, and the rest what `label`, `base`, `from` and `head` carried:
-
-  > Reviso `<ref, rango o PR>`, tema <topics>: base `<base corta>`
-  > (`<de dónde salió>`), head `<head corta>`, `<files>` archivos del tema,
-  > `<shared>` compartidos con otros temas.
-
-  **That line is said to the person now, verbatim, as the program printed it, as
-  a message of its own, and step 3 does not start until it has been said.**
-  Nothing is exported and no agent is launched before it. It is never retyped
-  from the template above or rebuilt from the other four lines; the template is
-  what the program prints, not something to fill in.
+- **A table and no topic named**: read
+  [the topic map](references/on-a-topic.md) now. Say the readback, then the map,
+  ask which topic to review, and stop after step 10's cleanup.
+- **A topic named** runs the program with `show="pick"`: read
+  [the topic map](references/on-a-topic.md) now for what it prints. Step 3 does
+  not start until the topic's readback has been said.
 
 Everything below that says "on a topic" holds only on this last path, for one
-name or several, and `<names>` there is what followed `tema`, as written, which
-the program reads, never retyped. On a PR whose commits are not local this
-section does not run, and the PR is reviewed whole.
+name or several, with `<names>` what followed `tema`, as written, which the
+program reads, never retyped. A PR whose commits are not local skips this section
+and is reviewed whole.
 
 #### A PR
 
-Resolve the GitHub repository from the target, unless the URL already names it:
-
-```bash
-git -C <target-repo> remote get-url origin
-```
-
-Read `<owner>/<name>` off what it prints. No `origin`, or a remote that is not on
-GitHub, stops the run and asks for the PR's URL. `--repo` goes on every `gh` call,
-so nothing depends on where this shell is standing.
-
-```bash
-gh pr view "<number>" --repo "<owner>/<name>" --json number,title,body,baseRefName,baseRefOid,headRefName,headRefOid,changedFiles
-```
-
-**A failure stops the run**, and no agent is launched: a PR that does not exist, a
-`gh` with no access, a missing `gh`. Name the PR and repeat what `gh` said.
-
-> No pude leer el PR `<number>` de `<owner>/<name>`: `<lo que dijo gh>`. No lancé
-> ningún agente.
-
-`changedFiles` at 0 stops the same way, with the no-changes message. Keep `title`
-and `body`: they are what the change declares, and step 4 hands them on.
-
-**A PR whose two commits are local goes through Topics.** Ask for each, one call
-per commit so that a failure says which one is missing:
-
-```bash
-git -C <target-repo> cat-file -e "<baseRefOid>^{commit}"
-git -C <target-repo> cat-file -e "<headRefOid>^{commit}"
-```
-
-Both exit 0 when both are local. Then the head is `headRefOid` and the base is
-what this prints, the commit GitHub's own diff of the PR starts from:
-
-```bash
-git -C <target-repo> merge-base "<baseRefOid>" "<headRefOid>"
-```
-
-Run the diff check from step 2 with that base and head, and go to **Topics**.
-On a map or a topic it goes the way a range does, and the PR number stays what the
-readback and the report name. When Topics prints its one line, the PR is reviewed
-whole: the readback Topics said, with this base, is the PR's only one and is not
-said again, a `tema` named with it changes nothing, and step 3 reads it from
-GitHub, whose diff starts from this same commit.
-
-**Otherwise the PR is reviewed whole**, whether a commit is missing or
-`merge-base` printed nothing: the base is `baseRefOid` and the head is
-`headRefOid`, a `tema` named with it changes nothing, and step 3 reads it from
-GitHub. Say the same readback line, then go on to step 3.
+Read [a PR](references/a-pr.md) now: it resolves the PR's repository, base and
+head over `gh`, and says when its commits go through **Topics**.
 
 ### 3 — Put the change in a temporary directory
 
 `<work-dir>` is the temporary directory **Topics** made before the map, and it
-holds nothing yet but what the map read. A PR that did not go through Topics
-reaches here without one, and makes it now:
-
-```bash
-mktemp -d
-```
-
-`<work-dir>` is the path it printed, pasted literally from here on, and the rest
-holds as Topics says: if that path sits under `<target-repo>`, stop, and it is the
-only place this skill writes.
+holds nothing yet but what the map read. A PR reviewed whole: read the second
+part of [a PR](references/a-pr.md) now, which makes `<work-dir>` when Topics did
+not and fills it from GitHub.
 
 For a branch or a range, except on a topic:
 
@@ -585,32 +297,21 @@ git -c core.quotePath=false -C <target-repo> diff --no-color --no-ext-diff --no-
 git -c core.quotePath=false -C <target-repo> diff --name-only "<base>" "<head>" > "<work-dir>/changed.txt"
 ```
 
-`git archive` gives the code at the ref without touching `.git`, which
-`git worktree add` would. The `filter.lfs` settings are there because `archive`
-runs smudge filters, and an LFS smudge downloads into `.git`. The `--no-ext-diff`
-and `--no-textconv` keep the repository's own diff configuration out of the run.
+`git archive` gives the code without touching `.git`; the `filter.lfs` settings
+stop an LFS smudge from downloading into `.git`, and `--no-ext-diff` and
+`--no-textconv` keep the repository's diff configuration out. The cost: no
+gitignored files, so docs kept out of git are not here.
 
-The cost is that the code has no gitignored files, so a repository that keeps its
-docs out of git has no docs here.
-
-**On a topic**, nothing here runs until the topic's readback, the line starting
-`Reviso` that step 2's program printed, has been said to the person as printed.
-Then, a PR's included, the code is the whole head, exported the same
-way from the local commit, so that the readers can follow what the topic's files
-call and what calls them. What is cut down is the diff and the list of changed
-files. The map program writes the topic's files to `changed.txt`, the union's
-when several topics were named, and to `topics.txt` every file of the final diff
-that a topic outside the named ones touched, followed by a tab and those topics,
-which step 8 and step 11 read; it reads the three files step 2 wrote, which are
-still there. The diff is the final one with every file outside
-the topic taken out:
+**On a topic**, read the step 3 part of [the topic map](references/on-a-topic.md)
+now: nothing here runs until the topic's readback has been said, and it says what
+this block writes and what its two counts must show.
 
 ```bash
 mkdir "<work-dir>/code" &&
 git -c filter.lfs.smudge= -c filter.lfs.process= -c filter.lfs.required=false -C <target-repo> archive --format=tar --output "<work-dir>/head.tar" "<head>" &&
 tar -xf "<work-dir>/head.tar" -C "<work-dir>/code" &&
 rm "<work-dir>/head.tar" &&
-awk -v dir="<work-dir>" -v show="export" -v topic="<names>" '<the program of the map block in step 2, verbatim>' &&
+awk -v dir="<work-dir>" -v show="export" -v topic="<names>" -f "<ai-kit clone>/skills/review/map.awk" &&
 git -c core.quotePath=false -C <target-repo> diff --no-color --no-ext-diff --no-textconv --no-renames "<base>" "<head>" > "<work-dir>/whole.diff" &&
 awk 'NR == FNR { keep[$0] = 1; next } /^diff --git / { on = 0 } /^diff --git a\// { rest = substr($0, 14); on = (substr(rest, 1, (length(rest) - 3) / 2) in keep) } on' "<work-dir>/changed.txt" "<work-dir>/whole.diff" > "<work-dir>/change.diff" &&
 rm "<work-dir>/whole.diff" &&
@@ -618,33 +319,13 @@ grep -c '^diff --git ' "<work-dir>/change.diff" &&
 wc -l "<work-dir>/changed.txt"
 ```
 
-The two counts at the end are the same number, the `files:` value step 2's
-program printed for the topic. A file whose path git has to quote, because it holds a tab, a quote, a
-backslash or a newline, falls out of the diff and makes the first count smaller;
-it stays in `changed.txt`, so it is still listed as unread if nobody opens it.
-
-For a PR reviewed whole, the diff comes from GitHub, and the code comes over
-`gh api` as a tarball of the exact head commit, because a `git fetch` would write
-to `.git`:
-
-```bash
-mkdir "<work-dir>/code" &&
-gh pr diff "<number>" --repo "<owner>/<name>" > "<work-dir>/change.diff" &&
-gh pr diff "<number>" --repo "<owner>/<name>" --name-only > "<work-dir>/changed.txt" &&
-gh api "repos/<owner>/<name>/tarball/<headRefOid>" > "<work-dir>/head.tar.gz" &&
-tar -xzf "<work-dir>/head.tar.gz" --strip-components=1 -C "<work-dir>/code" &&
-rm "<work-dir>/head.tar.gz"
-```
-
 **When any of these blocks fails, go to step 10's cleanup and stop**, repeating
-the error, with no agent launched. GitHub refuses the diff of a very large PR; when
-that is what happened, say so and offer the range, if the branch is local.
+the error, with no agent launched.
 
 ### 4 — Read what the change says it is for
 
-`evaluate` judges what is missing against an intent, and here the intent is what
-whoever made the change wrote about it. Nobody in this conversation corrected it,
-which is why it travels as `declared`.
+The intent `evaluate` judges against is what whoever made the change wrote about
+it; nobody here corrected it, so it travels as `declared`.
 
 **On a PR**, except on a topic, it is the `title` and the `body` step 2 read,
 verbatim. An empty body leaves the title alone.
@@ -655,15 +336,8 @@ verbatim. An empty body leaves the title alone.
 git -C <target-repo> log --no-merges --format='%h %s%n%b' "<base>..<head>"
 ```
 
-**On a topic**, a PR's included, it is the messages of the topic's own commits
-and of no other: the short hashes on the `commits:` line step 2's program printed,
-pasted one per argument. For several topics that line holds the commits of all of
-them, and for `sin-tema` it holds the change's merge commits, whose messages are
-then the whole of what that topic declares:
-
-```bash
-git -C <target-repo> log --no-walk --format='%h %s%n%b' "<hash>" "<hash>"
-```
+**On a topic**, read the step 4 part of [the topic map](references/on-a-topic.md)
+now: it is the messages of the topic's own commits.
 
 When that runs past about two hundred lines, run it once more with
 `--format='%h %s'` and hand on the subjects alone, saying in the intent that they
@@ -679,7 +353,7 @@ intent was inferred.
 ### 5 — Launch `explore`, `rules`, `evaluate` and `outside`
 
 Four subagents, launched together in one turn so that they read in parallel, or
-three where `outside`'s role is not installed, as its paragraph below says. Each
+three where `outside`'s role is not installed. Each
 gets the inputs below and nothing else, and every path in them is inside
 `<work-dir>`.
 
@@ -740,16 +414,8 @@ this repository describes a checkout, not this export. Run nothing from this cod
 List in files_read every path under repo_root you opened, relative to repo_root.
 ```
 
-On a topic, that text gets these lines after its first sentence, so that the files
-the diff leaves out are not read as missing from the change. `<topics>` is the
-`topics:` value step 2's program printed, after `topic` for one name and `topics`
-for several:
-
-```
-This is the topic <topics> of a larger change: the diff and changed files hold only
-the files its own commits touched, and the head under repo_root is the whole
-change.
-```
+On a topic, read the step 5 part of [the topic map](references/on-a-topic.md)
+now for the lines that text gets.
 
 **`rules`** finds what the change assumes:
 
@@ -783,10 +449,8 @@ diff_path: <work-dir>/change.diff
 changed_files_path: <work-dir>/changed.txt
 ```
 
-On a branch or a range, `repo_name` comes from the remote and not from the
-directory, because a linked worktree or a clone under another name sits in a
-folder that is not the repository's name, and `outside` tags its reads and
-searches with it:
+On a branch or a range, `repo_name` comes from the remote, not the directory, whose
+name a worktree or a renamed clone does not share; `outside` tags its reads with it:
 
 ```bash
 git -C <target-repo> remote get-url origin
@@ -797,30 +461,20 @@ Read `<owner>/<name>` off what it prints, as step 2 does for a PR, and pass
 component, without `.git`, is the name. Only when there is no `origin` is
 `repo_name` the last component of `<target-repo>`.
 
-It gets no list of tools: what the host exposes is discovered by the agent at run
-time, and a tool added to the host is used without this skill changing. A host
+It gets no list of tools: it discovers what the host exposes at run time. A host
 with no outside tools is not a stop: `outside` says so and its section reads as
 one line.
 
 **`outside` is launched only as its own installed role**, `ai-kit:outside` on
 Claude Code, which carries the `disallowedTools` that keep the shell and every
-editing tool away from it. It is not installed on Codex: Codex ignores
-`disallowedTools` and its read-only sandbox does not cover MCP tool calls, so
-nothing but the contract would stand between `outside` and a tool that writes.
-On Codex, and on any host where the role cannot be selected by name, it is not
-launched, not even through the runtime's fallback of handing the contract to a
-fresh subagent, and its section is one line:
-
-> No corrió outside: en este host no está instalado como rol propio, y sin él
-> nada más que el contrato lo separa de una herramienta que escribe (en Codex,
-> `disallowedTools` se ignora y el sandbox de solo lectura no cubre las
-> llamadas a herramientas MCP).
+editing tool away from it. On Codex, and on any host where the role cannot be
+selected by name, read [`outside` without its role](references/outside-not-installed.md)
+now: it is not launched, and its section is one line.
 
 **Wait for all four before step 8.** Steps 6 and 7 touch nothing in `<work-dir>`
 and may run while they read, when the host lets agents run in the background.
-Nothing from step 8 on runs while any of them is still reading, on any path: step
-9 puts the base beside the code they are reading, and step 10 deletes the
-directory from under them.
+Nothing from step 8 on runs while any of them is still reading, on any path: steps
+9 and 10 change the directory under them.
 
 **An agent that fails, or returns nothing usable, costs its own sections and
 nothing else.** Keep what went wrong in one line; step 11 prints it where those
@@ -834,10 +488,9 @@ and say which failed or did not run and why.
 
 ### 6 — Read the why from the log
 
-The code says what the change does. Why the code around it is the way it is, what
-was decided and what went wrong once, is a question the code cannot be asked, and
-it is read from the reviewed repository's log the way `ask` reads rationale.
-Rule 2 is the boundary: reads only, against `<target-repo>`.
+Why the code is the way it is cannot be asked of the code, so it is read from the
+reviewed repository's log the way `ask` reads rationale. Rule 2 is the boundary:
+reads only, against `<target-repo>`.
 
 ```bash
 command -v memory
@@ -877,8 +530,8 @@ memory query --dir <target-repo> --id "<id>,<id>" --fields id,kind,title,at,body
 
 Keep each record's **id and `at` date** from the moment you read it. What bears on
 the change enters "what it is" and "how it works" as a why, cited `<id> (<date>)`.
-**Never fill a why from the code**: the code's current shape narrated as if
-somebody had chosen it reads exactly like a recorded decision, and it is not one.
+**Never fill a why from the code**: its shape narrated as a choice reads exactly
+like a recorded decision, and it is not one.
 When nothing came back, the why is absent and the report says which kinds it
 consulted over which areas. A `count: 0` cannot tell an empty log from a log with
 nothing on this surface, so it is reported as nothing found, never as no log.
@@ -928,8 +581,8 @@ says so.
 
 ### 8 — Check what came back
 
-An agent's own account is not the report. Three things in what the four returned
-are checkable, and all three are checked here against the files.
+An agent's own account is not the report: three things in what came back are
+checked here against the files.
 
 **Every anchor has to exist at the reviewed ref.** That is each `anchor` in
 `rules`' `rules` and `what_can_go_wrong`, each `evidence` entry of `explore`'s
@@ -952,25 +605,15 @@ grep -Fxc "<path>" "<work-dir>/changed.txt"
   The report counts the drops per agent.
 - `grep` printing `0` means the file was not touched: the rule is inherited. Any
   other number means it was. Take this over the agent's `inherited`.
-- **On a topic**, a file the topic did not touch may still be one another topic
-  changed. For each rule whose `grep` printed `0`, look its path up in the map:
-
-  ```bash
-  awk -F '\t' '$1 == "<path>" { print $2 }' "<work-dir>/topics.txt"
-  ```
-
-  What it prints is the topics that changed that file, `sin-tema` when only a
-  merge did, and the rule is labelled with them rather than inherited. Every file
-  of the final diff outside the topics named is there, so nothing printed means
-  the change did not touch it, and the rule is inherited.
+- **On a topic**, for each rule whose `grep` printed `0`, read the step 8 rules
+  part of [the topic map](references/on-a-topic.md) now.
 - **An `untested:` finding is about a changed path or it is dropped.** Its evidence
   entries whose `grep` prints `0` are taken off it, and the finding is dropped when
   none is left, counted with `explore`'s other drops. A path the change did not
   touch is not one it left untested. What survives here is the whole of what step
   11 may print as `Sin test`.
 - **`outside`'s trace ids are not checked.** They name a call in a system this skill
-  cannot read, so they are cited as `outside` returned them, never completed and
-  never dropped for being unverifiable. What a tool returned is `outside`'s account
+  cannot read, so they are cited as returned, never completed or dropped. What a tool returned is `outside`'s account
   and is printed as such.
 
 Put the rules in order: `security` and `money` together, then `business`,
@@ -993,29 +636,20 @@ grep -Fxv -f "<work-dir>/read.txt" "<work-dir>/changed.txt" > "<work-dir>/unread
 wc -l "<work-dir>/changed.txt" "<work-dir>/unread.txt"
 ```
 
-Read `<work-dir>/unread.txt` whole, past any limit a tool puts on it: on a large
-range it is the longest thing in this run and the one thing here that may not be
-shortened.
+Read `<work-dir>/unread.txt` whole, past any limit a tool puts on it: it is the
+one thing here that may not be shortened.
 
-**On a topic**, read it with the other topics that share each file instead, which
-prints every unread path, followed by a tab and those topics when it is shared.
-`topics.txt` already leaves out the topics named, so a file only they touched
-prints bare:
-
-```bash
-awk -F '\t' 'FILENAME == ARGV[1] { others[$1] = $2; next } { print $0 (($0 in others) ? "\t" others[$0] : "") }' "<work-dir>/topics.txt" "<work-dir>/unread.txt"
-```
+**On a topic**, read the step 8 unread part of
+[the topic map](references/on-a-topic.md) now instead.
 
 ### 9 — Gather the evidence
 
 **On a PR reviewed whole there is nothing to run**: no base is exported on that
 path, so go to step 10, and the report says so.
 
-On a branch, a range or a topic, a PR's topic included, since its commits are
-local, the base goes beside the code here rather than in step 3,
-so that it does not exist while the agents are reading, and that is why this step
-waits for all four. `evidence` gets only paths inside the temporary directory,
-never `<target-repo>`.
+On a branch, a range or a topic, a PR's topic included, the base goes beside the
+code here, after all four agents returned, so that it does not exist while they
+read. `evidence` gets only paths inside `<work-dir>`, never `<target-repo>`.
 
 ```bash
 mkdir "<work-dir>/base" &&
@@ -1025,8 +659,8 @@ rm "<work-dir>/base.tar" &&
 evidence --head "<work-dir>/code" --base "<work-dir>/base" --diff "<work-dir>/change.diff"
 ```
 
-Give this call a ten-minute timeout: a scan can take that long, and `evidence` stops
-its own scanners before then and still prints a report. Its standard output is one
+Give this call a ten-minute timeout: `evidence` stops its own scanners before then
+and still prints a report. Its standard output is one
 JSON report. Hold it in the conversation: it goes in no file and to no agent, and
 step 11 is built from it.
 
@@ -1036,10 +670,8 @@ first. Its `new` lists what this change introduced, `inherited` counts what was
 already at the base, and `scanners` names what ran. In `dependencies`, `targets`
 says manifest by manifest what was scanned and what was not.
 
-**On a topic** the same block runs, and `change.diff` is the topic's, so
-`secrets` and `workflows` read only the topic's files. `dependencies` does not
-read the diff: it compares every manifest at the base with the one at the head,
-so on a topic it is about the whole change, and step 11 says so.
+**On a topic**, read the step 9 part of [the topic map](references/on-a-topic.md)
+now: `dependencies` stays about the whole change.
 
 **A failure here stops nothing.** If the block fails, or what it prints is not
 that JSON, go on to step 10 and step 11 says evidence did not run, repeating the
@@ -1161,8 +793,8 @@ Escáneres: <nombre> <versión> (datos del <fecha>); Go <toolchain>, go.mod <ver
   it returned `nothing_outside`, the section is one line, `El cambio no toca nada
   fuera del repositorio.` The orchestrator adds no thing, no tool and no result of
   its own, and calls no outside tool itself.
-- `explore`'s `gaps` go at the end of the section they bear on, one line each:
-  `Sin establecer: <la pregunta>`. A gap is not filled with a guess.
+- `explore`'s `gaps` go at the end of the section they bear on, one line each,
+  never filled with a guess: `Sin establecer: <la pregunta>`.
 - **The why comes only from the log.** `Por qué, según el log` lines appear only
   for records step 6 read, each cited `<id> (<fecha>)`. The `Log:` line is always
   there: the kinds and areas consulted and how many records were cited, or
@@ -1170,9 +802,8 @@ Escáneres: <nombre> <versión> (datos del <fecha>); Go <toolchain>, go.mod <ver
   `Log: no se leyó: <razón>.`
 - **The tests section names each test the change added or touched** with what it
   stands on, then every changed path no test exercises. A change whose only tests
-  stand on mocks says so in those words: it is the case where a test can pass on a
-  false assumption, and the line appears only when every `test:` finding names
-  mocks.
+  stand on mocks says so in those words, since such a test can pass on a false
+  assumption; the line appears only when every `test:` finding names mocks.
 - **Every line of the tests section, the CI line apart, is an `explore` claim as
   it came back.** A test line is a `test:` finding that survived step 8, with what
   it stands on in the agent's words, never shortened into a kind it did not name.
@@ -1221,57 +852,24 @@ Escáneres: <nombre> <versión> (datos del <fecha>); Go <toolchain>, go.mod <ver
   se exporta la base.` When `evidence` itself failed it is one line too: `Evidencia: no corrió:
   <el error>.`
 - `Sin leer` lists every path in `unread.txt`, one per line, and goes last so that
-  a long list does not push a section off the screen. When nothing was left unread,
+  a long list pushes no section off screen. When nothing was left unread,
   the section is not there and the count in the first line says it.
 - **An empty section is a real result.** No rules, nothing missing, nothing that
   can go wrong: say that none came up, in one line, and never pad.
 - **On a topic the report is about that topic alone**, or about the union when
-  several were named, and these lines change:
-  - the first line names it after what was reviewed and counts its files:
-    `Revisión de `<ref, rango o PR>`, `<base corta>..<head corta>`, tema <topics>.
-    Leí <leídos> de <total> archivos del tema.`, with `<topics>` the `topics:`
-    value step 2's program printed and `temas` for several, where a range written
-    `A..B` is named once, as the first line's rule says: `Revisión de
-    `e9c19a5..5ea9972`, tema `aum`. Leí ...`, or `Revisión de
-    `e9c19a5..5ea9972`, temas `flight`, `restyclient`. Leí ...`
-  - `Juzgado contra` ends `(declarada en los commits del tema <topics>)`, or
-    `de los temas <topics>` for several.
-  - a rule whose anchor is in a file another topic changed, as step 8 found it,
-    reads `(del tema <tema>, <tema>)` where `(heredada)` would go. `(heredada)` is
-    left for a file no topic changed.
-  - in `Sin leer`, a path the awk printed with other topics after it reads
-    `<path> (compartido con <tema>, <tema>)`; every other path is bare.
-  - the CI line and the `Dependencias` line each end `(de todo el cambio)`, since
-    neither is cut down to a topic.
+  several were named: read the step 11 part of
+  [the topic map](references/on-a-topic.md) now for the lines that change.
 
 Add nothing after it: no opinion on merging, no next step offered.
 
 ## Key principles
 
-- **The decision is the person's, and the report is what it stands on.** Every
-  section is something they need to decide and can check, and none of them grades
-  the change.
-- **Explaining and judging come from different readers.** `explore` says what the
-  change is without judging it, `evaluate` judges it against what it declares, and
-  `rules` says what has to hold for it to be right. One reader doing all three
-  would explain the change in the terms of its own verdict.
-- **An inherited rule is the reason `rules` exists**, and it cannot be seen from
-  the changed lines, which is why `rules` gets the code as well as the diff.
-- **A rule needs its context to be read.** What the anchored code is for and who
-  uses it is what turns a rule into something the person can weigh.
-- **The why comes from the log or not at all.** The code shows what is there; a
-  reason read off it is a guess dressed as a decision.
-- **What lies outside is read with what the host offers, and only what reads.**
-  No list of tools lives here, so a tool added to the host is used without this
-  skill changing. A tool is trusted to read by its own description and by nothing
-  else, because a write misjudged as a read lands in production, where reverting
-  ai-kit does not undo it.
-- **Evidence is what this change introduced.** A report of the whole repository
-  would read the same on every branch, so what is inherited is a count and nothing
-  more.
-- **What can be checked is checked here.** Every agent's anchors are read off the
-  code and coverage is subtracted from the changed files, because a report that is
-  trusted without the diff has nothing else standing behind it.
-- **The reviewed repository is read and never touched**, and that includes the
-  index, the refs and its code, which never runs. The log read's `.ai-kit/` is the
-  one trace it leaves.
+- **The decision is the person's, and the report is what it stands on**; no section grades the change.
+- **Explaining and judging come from different readers**, or the explanation takes the verdict's terms.
+- **An inherited rule is the reason `rules` exists**, which is why it gets the code as well as the diff.
+- **A rule needs its context to be read**: what the anchored code is for and who uses it.
+- **The why comes from the log or not at all**: a reason read off the code is a guess dressed as a decision.
+- **What lies outside is read with what the host offers, and only what reads**: a misjudged write lands in production.
+- **Evidence is what this change introduced**; what is inherited is a count and nothing more.
+- **What can be checked is checked here**, because a report trusted without the diff has nothing else behind it.
+- **The reviewed repository is read and never touched**, index, refs and code; the log's `.ai-kit/` is the one trace.

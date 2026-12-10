@@ -14,35 +14,27 @@ put to work in it.
 
 One rule decides every sentence in both of them. **A sentence is written only if
 it answers a question no other surface can be asked.** Where a function is
-called, what order the middleware runs in, which struct carries the token —
-those are questions the code answers at the moment of asking, and `ask` is the
-surface that asks them, with a `path:line` on every claim. Written into a file
-instead, the same sentence is true on the day it is written, unchecked for
-however long the file lives, and indistinguishable from the sentences around it
-that are still true. That is not a stylistic preference about documentation. It
-is the failure that produced the previous system's rotted prose, and the
-substitution test is the only defence that scales: before writing a sentence,
+called or which struct carries the token is a question the code answers at the
+moment of asking, through `ask` with a `path:line`; written into a file, the same
+sentence goes unchecked for as long as the file lives. Before writing a sentence,
 ask which surface could have been asked for it, and if one could, do not write
 it.
 
-What survives the test is small and it is exactly what nothing else holds. Why
-this repository exists and who it is for. The command somebody actually runs,
-which lives in a manifest or in nobody's head. The invariant that no file states.
-The place where reading the code carefully leads you to the wrong conclusion.
+What survives the test is exactly what nothing else holds: why this repository
+exists and who it is for, the command somebody actually runs, the invariant no
+file states, and the place where reading the code carefully leads you to the
+wrong conclusion.
 
-So this skill spends most of its effort not on prose but on **finding out what
-the repository declares about itself** — reading manifests, task runners,
-entrypoint conventions and example environment files, and recording what each one
-literally says, with the path it said it at. That inventory is what the README's
-commands are checked against, and it is what decides which sections the README
-gets: sections follow the surfaces the repository actually has, never a type it
-was assigned. A repository with a Go service and a TypeScript dashboard is both
-of those things, and a procedure that resolves it to one is a procedure that
-silently drops half the repo.
+So this skill spends most of its effort on **finding out what the repository
+declares about itself** — manifests, task runners, entrypoint conventions and
+example environment files, each recorded with what it literally says and the
+path it said it at. That inventory is what the README's commands are checked
+against and what decides its sections: they follow the surfaces the repository
+actually has, never a type it was assigned, because resolving a repository to
+one type silently drops the rest of it.
 
-Nothing here runs on its own. No step of `plan`, `work` or `debug` calls this
-skill; a human invokes it, points it at a repository, and it produces two files
-and stops.
+Nothing here runs on its own: a human invokes it, points it at a repository, and
+it produces two files and stops.
 
 ## What it takes
 
@@ -65,28 +57,24 @@ four things that cannot be read are asked once in step 3.
    Anything you need to write for yourself goes to scratch outside the target
    repo.
 2. **Neither file is written until the user agrees, in that conversation, having
-   seen the content.** Not a summary of it — the content. A file written on
-   inferred consent is a file in somebody's working tree that they did not ask
-   for and now have to review after the fact.
+   seen the content.** Not a summary of it — the content; a file written on
+   inferred consent is one somebody has to review after the fact.
 3. **The substitution test governs every sentence in both files.** A sentence
    that answers a question `ask` could have answered off the code does not go in,
    however well it reads. The test is applied per sentence and not per section.
 4. **The inventory reports what a file declares and never infers.** `package.json`
-   declaring `"dev": "next dev"` is a fact about that file. "The dev server runs
-   on port 3000" is not, unless something declared it. The distinction is the
-   whole reason the inventory is worth building: a declaration can be pointed at,
-   and an inference cannot be checked by anybody who comes later.
+   declaring `"dev": "next dev"` is a fact about that file; "the dev server runs
+   on port 3000" is not, unless something declared it. A declaration can be
+   pointed at, and an inference cannot be checked by anybody who comes later.
 5. **No project-type classifier.** The repository is not resolved to one of
    service / CLI / library / frontend, and no section matrix keys off such an
    answer. Sections are chosen per surface the inventory found. A repository with
    two surfaces gets two usage sections.
 6. **Every `gotcha` this skill writes carries at least one `--anchor`, and
-   `--repo-root` alongside it.** `add` refuses an unanchored `gotcha` outright —
-   `"at least one anchor is required: pass --anchor path:line or --anchor
-   path:first-last"` — and it refuses one whose file or line range does not exist.
-   The requirement does not relax because the target is somebody else's checkout;
-   what changes there is that `--repo-root` supplies the tree the lines are read
-   out of.
+   `--repo-root` alongside it.** `add` refuses an unanchored `gotcha`, and one
+   whose file or line range does not exist. The requirement does not relax on
+   somebody else's checkout; there `--repo-root` supplies the tree the lines are
+   read out of.
 7. **No diagram is ever written to the memory log**, and the one diagram this
    skill may write goes in the `README.md` alone — never in `CLAUDE.md`, never in
    a record body.
@@ -96,12 +84,11 @@ four things that cannot be read are asked once in step 3.
    when no section enumerates them at all, **one new section added on the user's
    explicit agreement** — a new section in somebody's file needs the same
    agreement a new file does. Everything else in that file is somebody else's
-   writing and stays exactly as it is, including the parts you can see are stale,
-   and including the commands in it, which step 8 does not check.
+   writing and stays exactly as it is, including the parts you can see are stale
+   and the commands in it, which step 8 does not check.
 9. **Nothing is asserted about the repository's own history, quality or
    roadmap.** Not "recently refactored", not "well tested", not "planned for the
-   next release". None of it is derivable and none of it survives contact with the
-   next month.
+   next release": none of it is derivable, and none of it survives the next month.
 10. **A version, a framework's shape or a tool's flag is resolved, never
     recalled.** The manifest says which version is pinned; read it. When the
     README needs a claim about how a tool behaves, resolve it — `context7` if
@@ -122,49 +109,30 @@ command: the log, its twelve commands, what `memory kinds` alone reports, and ho
 
 ### The one directory that decides everything: the target repository
 
-This skill is pointed at a repository, usually one other than the one it is
-running in, and **the log it reads and writes is the target repository's log** —
-not the log of the repo this session happened to start in. A constraint about how
-some code misleads belongs next to that code; filed anywhere else it is a fact
-nobody will ever query for, and the `CLAUDE.md` this skill writes would be
-pointing at an empty log.
+This skill is usually pointed at a repository other than the one it is running
+in, and **the log it reads and writes is the target repository's log**: a
+constraint about how some code misleads belongs next to that code, and filed
+anywhere else it is a fact nobody will ever query for.
 
 So settle the target once, at step 1, as an absolute path, the way
 `references/procedures/resolving-the-target-repository.md` says: the bare
 `git -C … rev-parse --show-toplevel`, the stop on empty output, the `--dir` and
 `--repo-root` pair on every command that accepts each, and the `bad_scope` stop.
 No block in this skill captures one command's output for a later command, by
-`references/procedures/shell-discipline.md`.
+`references/procedures/shell-discipline.md`. When the derivation prints nothing,
+say so and ask for the repository's absolute path; then take the answer, confirm
+the path printed, and use it.
 
-When the derivation prints nothing, say so and ask, rather than proceeding:
-
-> No puedo resolver el repo desde `<the path>` — o no existe, o no está dentro de
-> un repositorio git. Decime la ruta absoluta del repo que querés documentar y
-> sigo desde ahí.
-
-Then take the answer, confirm the path printed, and use it. An empty `--dir` on
-step 4 would file a record under a different repository, at exit 0, and even
-step 1's reads would leave an `.ai-kit/` in whatever repository it fell back to.
-
-`<target-repo>` in the commands below is the placeholder for that path — the same
-notation as `<area>` and `<path-prefix>` — substituted literally into every
-command. The same goes for every file you read and both files you write —
+`<target-repo>` in the commands below is the placeholder for that path,
+substituted literally into every command and every file you read or write —
 `<target-repo>/README.md`, not `README.md`, because a relative path here writes
 into whatever directory the session is standing in.
 
-Leave the brackets unquoted: `--dir "<target-repo>"` parses, so the command runs
-unsubstituted and the brackets stop nothing, and step 1's
-`[ -f <target-repo>/README.md ]` quoted and unsubstituted answers false without a
-word. The quotes go in at substitution time instead, when the absolute path you
-paste contains a space: unquoted, that test errors instead of answering, and an
-error prints no `readme-exists` — indistinguishable from a README that is not
-there, which sends the run to step 5 to author a new one.
-
-Any command that resolves a location creates `<repo>/.ai-kit/`, a read as much as
-a write, so the directory says nothing about whether anything was ever written
-there. `count` does, and it is what step 1 reads: the number of records the CLI
-can read back for this repository, which is 0 for one nobody has ever written
-about.
+Leave the brackets unquoted, by that procedure; quoted and unsubstituted, step
+1's `[ -f <target-repo>/README.md ]` answers false without a word. The quotes go
+in at substitution time instead, when the absolute path you paste contains a
+space: unquoted, that test errors and prints no `readme-exists`, which sends the
+run to step 5 to author a new README.
 
 ### What this skill writes, and under what
 
@@ -174,38 +142,34 @@ about.
 ```
 
 `--plan repo-bootstrap` is **fixed**, and it is not whatever objective tree is in
-flight in the session that invoked this skill. A constraint about how a
+flight in the session that invoked this skill: a constraint about how a
 repository's code misleads belongs to no objective and outlives every one of
-them; filed under a tree's slug it would disappear the moment that tree was
-finished. On a fresh repository there is no tree to file it under at all.
+them.
 
-What that costs is worth knowing rather than discovering: `work`'s start-up read
-bounds its `gotcha` query by `--plan <tree-slug>`, so a constraint written here is
-outside that bound and reaches a later session by the `--about` tags and by the
+`work`'s start-up read bounds its `gotcha` query by `--plan <tree-slug>`, so a
+constraint written here reaches a later session by its `--about` tags and by the
 `CLAUDE.md` pointer, not by the tree filter. Tag accordingly — step 4 says how.
 
-`--kind gotcha` is the kind for a constraint the code obeys without stating it,
-and it is the right kind for exactly the interview answer that produced it:
-something a reader of the code would get wrong, which nothing regenerates. It is
-the one kind the CLI refuses without an anchor.
+`--kind gotcha` is the kind for a constraint the code obeys without stating it —
+exactly what the interview's question 2 produces, which nothing regenerates. It
+is the one kind the CLI refuses without an anchor.
 
 `--kind open-question` carries an interview probe that came back unanswered —
 see step 3. It is not a placeholder for a `gotcha` you could not anchor; it is the
 record that says nobody in the room knew, so the next session does not read the
 silence as "there is nothing here".
 
-The count at which `query` starts withholding, which `memory kinds` reports, is
-one the interview read below runs into. A convention some neighbouring repository
-already settled is worth finding through `--dir <another-repo>` before the
-interview asks for it a second time.
+`query` withholds above the count `memory kinds` reports, which step 1's log
+read can run into. A convention some neighbouring repository already settled is
+worth finding through `--dir <another-repo>` before the interview asks for it a
+second time.
 
 ## Steps
 
 ### 1 — Settle the target, and find out what is already there
 
-Derive the target path first, by the section above, and keep it where you can read
-it — it is the one value everything downstream depends on and this is the cheapest
-moment to get it right.
+Derive the target path first, by the section above, and keep it where you can
+read it: everything downstream depends on it.
 
 Then read four things about it, in this order, because each one changes what the
 rest of the run does:
@@ -228,99 +192,22 @@ answer is to add, treat its existing content the way hard rule 8 treats an
 existing README: the only lines you touch are the ones you are adding.
 
 **`log-is-empty`** is not an error and needs no `init`. Any `memory` command that
-resolves a location creates it — including this very query and the three reads a few
-lines below — so `.ai-kit/` exists from that moment whether or not anything is ever
-written to this repository's log.
+resolves a location creates `.ai-kit/`, this query included, so the directory is
+evidence of nothing; the count is the number of records the CLI can read back,
+which is the question being asked. `--count` reports it with `records: []`;
+`--limit 1` would hand over one record whole and `--body-lines 0` every record
+without its body, and neither answers the count alone. It means step 4's first
+`add` will be the first record this repository's log has ever held, and **that
+gets announced when it happens** — not asked about, announced: the invocation is
+the consent, and the user is owed knowing that this repository now has a log
+with content in it and what that content is.
 
-That is why the count and not a test on the directory. Its *existence* stopped being
-evidence of anything the moment a read started creating it, and nothing beside it in
-the tree answers the question either. `query`'s `count` is the number of records the
-CLI can actually read back for this repository, which is the question being asked —
-and `--count` reports that number with `records: []` and `truncated: false`, which is
-the whole of what is wanted here. The two near misses are worth knowing apart:
-`--limit 1` bounds how many records come back and not what each one carries, so it
-hands over one record whole, body included; `--body-lines 0` keeps every record and
-drops the bodies. Neither answers a question about the count alone.
-
-`log-is-empty` means step 4's first `add` will be the first record this repository's
-log has ever held, and **that gets announced when it happens** — not asked about,
-announced. The consent for the write is the invocation; what the user is owed is
-knowing that this repository now has a log with content in it and what that content
-is. Nothing about this depends on running before the three queries below: a read
-creates the directory and writes no records anywhere, so the count still answers the
-same question afterwards.
-
-Then read what the log already holds, because on a repository the loop has seen
-before this is where half the `CLAUDE.md` comes from and none of it should be
-re-asked:
-
-```bash
-memory query   --dir <target-repo> --kind gotcha --current
-memory anchors --dir <target-repo> --repo-root <target-repo> --kind gotcha --current --verdict changed
-memory query   --dir <target-repo> --kind adr,decision --current
-```
-
-No `--plan` on any of the three: a constraint or a decision about this repository
-may have been written under any tree, and bounding by one would hide exactly the
-record that matters. The first two lines carry the same filter as each other, and
-that identity is the point — a query narrower than the check verdicts records
-nobody loaded, and a check narrower than the query loads records nobody verified.
-`--verdict changed` is not part of that filter and does not break it: `anchors`
-matches, checks and counts before the flag decides which records to hand back, so
-`matched`, `checked` and `counts` still answer for every gotcha the filter
-admitted and only `records` gets shorter, with `returned` saying by how much. What
-comes back is the set this round has to put in front of the user.
-
-**Read `truncated` before you say anything about what came back.** These queries
-are deliberately unbounded by tree, which is exactly the shape that breaches the
-withholding threshold — `memory kinds` reports it as `25`. Above it, `query`
-returns `count: N`, `returned: 0`, `truncated: true` at exit 0, which is a log
-full of records that this round has not read and which reads, at a glance, like an
-answer. On a repository the loop has worked in for a while that is the likely
-outcome, not the exotic one.
-
-When it breaches, **narrow it — do not raise the limit and do not raise the
-threshold**. Add `--about` with the path prefix of the surface you are about to
-document (a tag ending in `/` matches by path prefix) and run the pair again, or
-take one kind at a time, or reach for `memory search --dir <target-repo> "<a
-distinctive phrase>"`. Narrow **both** the `query` and the `anchors` line
-together, by the identity rule above. Raising `--limit` instead hands back the N
-most recent and reports only how many older matches it dropped, and an `adr` is
-exactly the record whose age is no argument against it. A wide `--threshold` is
-the same trade paid in context: every body loaded into this thread so that one of
-them can be cited in a `CLAUDE.md` pointer.
-
-The threshold is `query`'s alone. `anchors` has no `--threshold` flag and never
-withholds anything, so unfiltered it is the line that quietly gets long: every
-gotcha it matched, each with every anchor it checked. `--verdict changed` is why
-the line above is short instead: it hands back the records whose cited lines have
-moved and drops the rest, and on a repository with any history behind it the ones
-that moved are the small minority. Nothing is hidden by that, and you can see as
-much on your own log — run the line with the flag and without it and `matched`,
-`checked` and `counts` come back the same in both answers, because all three are
-computed before the verdict filter is consulted. What the filtered answer adds is
-`returned`, the number of records it kept out of the ones it checked.
-
-What comes back does three things. A `gotcha` already on disk — every one of them,
-named by the `query` line whatever its verdict — is one you do not re-interview
-and do not re-write. A `gotcha` in the `anchors` answer is one whose cited lines
-were rewritten, and it is named to the user in this same round, with its title and
-its `path:line`: nobody can tell from a hash whether the constraint still binds,
-and this is the one moment somebody who knows the repo is in the conversation. A
-`could_not_check` belongs in that same conversation and the flag does not hand it
-to you — `--verdict` takes one value, so read `counts.could_not_check`, and when
-it is above zero run the `anchors` line again with `--verdict could_not_check` in
-place of `--verdict changed`. An `adr` or a `decision` on this repository is a
-candidate invariant for the `CLAUDE.md` — as a pointer to the record, by step 7,
-never as a copy of its text.
-
-Say in one line what these returned, including nothing. On a repository the loop
-has never seen, nothing is the ordinary answer, and a filter that ran and found
-nothing is different from a step that was skipped. **A `count: 0` is the only
-thing that means nothing came back**: a `truncated: true` means the opposite and
-must never be reported as an empty log, and `count: 0` itself cannot distinguish
-*nobody wrote anything here* from *there is no log here* — what you know is that
-the query came back empty, and that is what to say.
+**`log-has-records`**: read
+[a log that already holds records](references/log-with-records.md) now — the
+three reads that bring back its gotchas, its changed anchors and its decisions,
+how to narrow them when `truncated`, and what each answer does. On
+`log-is-empty`, say in one line what came back, including nothing: a `count: 0`
+says the query came back empty, and that is what to say.
 
 Finally, say back what you are about to do — which repository, which of the two
 files are being created and which regenerated — and go. This is a readback, not
@@ -331,10 +218,9 @@ approve.
 
 This is the step everything else rests on. It is a **reading procedure**, not a
 scanner: you read files, in the order below, and record what each one literally
-declares along with the path it declared it at. There is no code to run and no
-per-language parser to maintain, which is the trade — the inventory is not
-byte-identical between two runs, and in exchange nothing has to be taught a fifth
-language before it can read one.
+declares along with the path it declared it at. No per-language parser has to be
+maintained, at the price of an inventory that is not byte-identical between two
+runs.
 
 Record every row as three things: **what you read**, **what it declares, in its
 own words**, and **`path:line`**. A row with no path is not a row.
@@ -392,34 +278,13 @@ workflow file as its path — this is the row that most often rescues a quicksta
 `example.env`, `.env.sample`, `.env.template`, `config/*.example.*`, a
 `values.yaml`, a settings schema. Every key in them, verbatim.
 
-Then the part the declarations cannot give you, stated as its own thing so
-nobody mistakes it for inventory: **a repository with no example file is not a
-repository with no configuration.** When there is no example file, or when the
-example file is visibly shorter than the surface it configures, read the source
-for the variables it consumes — `os.Getenv` and `os.LookupEnv` in Go,
-`os.environ` and `os.getenv` in Python, `process.env` in
-TypeScript/JavaScript, `std::env::var` in Rust — and record each one with the
-`path:line` it was read at. That is a *read*, not a declaration, and it is
-recorded as one. It is also the single most common gap in this whole procedure,
-because an uncommitted `.env` leaves no trace at all.
-
-**f. Anything else that declares itself.** The four languages above are the ones
-this procedure names, and they are not the world. A `pom.xml`, `build.gradle`,
-`Gemfile`, `composer.json`, `CMakeLists.txt`, `mix.exs`, `pubspec.yaml` or
-`*.csproj` is read the same way: find what it declares as its name, its
-entrypoint and its runnable tasks, and record those with paths. **An
-unrecognised manifest is reported by name and read literally, never skipped** —
-skipping it is how the previous system's detector produced a README for half a
-repository without ever saying which half.
-
-**When the repository declares none of this** — no manifest, no runner, no CI, no
-example file — say exactly that. Do not assemble a plausible quickstart out of
-what repositories like this one usually do; a fabricated command is worse than an
-absent one, because the reader will run it. What the inventory holds in that case
-is the surface list from (a), and the quickstart is asked for in step 3 as the one
-thing only the user knows. If they do not know either, the README says the build
-command is not declared anywhere in the repository, which is a true and useful
-sentence.
+**f. Anything else that declares itself, and what nothing declares.** When a
+manifest of a language not named above turns up — `pom.xml`, `Gemfile`,
+`*.csproj` and the like — when there is no example file or it is visibly shorter
+than the surface it configures, or when the repository declares none of this,
+read [where the declarations fall short](references/inventory-gaps.md) now. An
+unrecognised manifest is reported by name and read literally, never skipped, and
+no quickstart is assembled out of what repositories like this one usually do.
 
 **On a monorepo**, the inventory will find several manifests and possibly several
 READMEs. The procedure reads all of them and the surface list carries every
@@ -428,8 +293,7 @@ READMEs is "the" README: say what you found and ask which file this run is about
 
 Close the step by putting the inventory in front of the user as a short list —
 surfaces found, commands declared, configuration keys, and the gaps. It is
-cheaper to be corrected here than anywhere later, and the person reading it can
-usually spot a missing surface in one glance.
+cheaper to be corrected here than anywhere later.
 
 ### 3 — Ask the four things the code cannot be asked
 
@@ -458,51 +322,32 @@ anywhere in it, and the highest-value one is the second.
    question is a correction rather than an interrogation. What comes back here is
    what fills a quickstart the declarations could not.
 
-Do not ask anything the inventory answered. A question whose answer is in a file
-you just read costs the user a turn to tell you what the repository already told
-you, and it teaches them that answering carefully is optional.
+Do not ask anything the inventory answered: it costs the user a turn to tell you
+what the repository already told you, and teaches them that answering carefully
+is optional.
 
-**When the person in the room does not know this repository** — they inherited it,
-they are bootstrapping somebody else's checkout — questions 2 and 3 have no honest
-answer, and pressing produces invented constraints, which is the worst possible
-content for a `CLAUDE.md`. Take "I don't know" as a complete answer and record the
-probe rather than filling it:
-
-```bash
-memory add --dir <target-repo> --plan repo-bootstrap --kind open-question \
-  --title "Where does this repository's code mislead a reader who only reads it? — unanswered at bootstrap" \
-  --body "Asked during bootstrap; nobody in the conversation had worked in this repository.
-The CLAUDE.md points at the gotcha log, which is empty on this surface for that reason and not because the code holds no traps." \
-  --about <area>
-```
-
-Then the `CLAUDE.md` carries the commands and the pointer and no invariants, and
-it says that the traps have not been collected yet. An empty section that says why
-it is empty is worth having; a filled one that somebody guessed is not.
+**When the person in the room does not know this repository** — they inherited
+it, they are bootstrapping somebody else's checkout — take "I don't know" as a
+complete answer to questions 2 and 3 and read
+[interview answers nobody can give or anchor](references/interview-unknowns.md)
+now for the record it leaves and what the `CLAUDE.md` then carries.
 
 ### 4 — Write the interview's constraints to that repository's log, anchored
 
 Each answer to question 2 becomes **one `gotcha`, one record**, written now,
 before either file is composed. One record per constraint and never one record per
-interview: the anchor check reports per record, so three constraints bundled into
-one body get one verdict between them, and a rewrite touching the first condemns
-the other two.
+interview: the anchor check reports per record, so a rewrite touching one of
+several bundled constraints condemns the others with it.
 
 **These records are written here and they stand whatever the user decides at step
-9.** The log is append-only, so this is not a write that a later "no, don't write
-the files" can take back, and it is not meant to be: what the user just told you
-about how their code misleads is true independently of whether they want a README
-today, and it is the one thing in this whole run that nothing regenerates. Step
-9's gate is over the two files, and only over them. That asymmetry is deliberate,
-and because it is the kind of thing a user discovers afterwards, it is stated to
-them at the moment it happens rather than left in this file — see the announcement
-at the end of this step, which says it in words whether or not this run is what put
-the first records in the log.
+9.** The log is append-only, and what the user just told you about how their code
+misleads is true whether or not they want a README today; step 9's gate is over
+the two files, and only over them. A user discovers that asymmetry afterwards, so
+the announcement at the end of this step states it to them in words.
 
 The anchor is the misleading code itself. Ask which lines the answer is about if
-that is not already clear — that is not ceremony, it is what makes the record
-checkable at all, and the person who just described the trap is the only one who
-can point at it:
+that is not already clear: the person who just described the trap is the only one
+who can point at it.
 
 ```bash
 memory add --dir <target-repo> --repo-root <target-repo> --plan repo-bootstrap --kind gotcha \
@@ -516,30 +361,23 @@ memory add --dir <target-repo> --repo-root <target-repo> --plan repo-bootstrap -
 **The code it constrains goes in `--anchor`, not in the body.** `add` refuses a
 `gotcha` carrying no anchor — `"at least one anchor is required: pass --anchor
 path:line or --anchor path:first-last"`, exit 1 — and it refuses one whose file or
-line range does not exist, so a citation you fumbled fails here rather than
-surfacing months later as an unresolvable claim. `--repo-root <target-repo>` is what
-lets it read those lines out of the target's working tree. The flag repeats; cite
-every place the constraint reaches. Lines are 1-based and the range covers both
-ends.
+line range does not exist, so a citation you fumbled fails here.
+`--repo-root <target-repo>` is what lets it read those lines out of the target's
+working tree. The flag repeats; cite every place the constraint reaches. Lines are
+1-based and the range covers both ends.
 
 Draw the range **tight** — the lines the constraint actually binds, not the whole
-function. Everything inside it is what a later rewrite is measured against: too
-wide and every unrelated edit reports `changed`, and a record that cries wolf gets
-ignored, which is worse than not having written it.
+function: too wide and every unrelated edit reports `changed`, and a record that
+cries wolf gets ignored.
 
-`--about` gets both the area and the path prefix, ending the prefix in `/`. That
-is what a later session's filter reaches these by, and it matters more here than
-anywhere else in this skill: these records are filed under `repo-bootstrap`, so a
-`--plan`-bounded query in some other tree will not see them, and the tags are what
-is left.
+`--about` gets both the area and the path prefix, ending the prefix in `/`: these
+records are filed under `repo-bootstrap`, so a `--plan`-bounded query in some
+other tree will not see them, and the tags are what is left.
 
-**An answer you cannot anchor is not written as a `gotcha`.** Two honest homes for
-it: if it is about specific code whose location nobody can pin right now, it is an
-`open-question` carrying what was said; if it is a repository-wide rule rather
-than a claim about lines — "never hand-edit the generated client" — it was an
-answer to question 3 and it belongs in the `CLAUDE.md`'s rules, not in the log.
-What must not happen is an anchor drawn at a plausible-looking file to satisfy the
-flag.
+**An answer you cannot anchor is not written as a `gotcha`**, and no anchor is
+drawn at a plausible-looking file to satisfy the flag: read
+[interview answers nobody can give or anchor](references/interview-unknowns.md)
+now for its two honest homes.
 
 Then confirm what landed, and **announce the log if this run is what put anything
 in it**:
@@ -549,12 +387,10 @@ memory anchors --dir <target-repo> --repo-root <target-repo> --plan repo-bootstr
 ```
 
 **`--id` carries the ids the `add` calls above printed** — one per gotcha this run
-wrote, comma-separated. Each `add` prints the record it appended, so the ids are
-already in front of you and you type them in; nothing here captures one command's
-output into another. Without them the filter is every gotcha ever written under
-`repo-bootstrap` in that repository, which on a repository the loop has
-bootstrapped before is not the set this step is confirming, and the sentence below
-would be a claim about somebody else's records.
+wrote, comma-separated. They are already in front of you and you type them in;
+nothing here captures one command's output into another. Without them the filter
+is every gotcha ever written under `repo-bootstrap` in that repository, which is
+not the set this step is confirming.
 
 `not_found` empty says every id you pasted is in the log; `checked` equal to
 `matched` says every one of them is anchored; `counts.still_holds` equal to
@@ -564,8 +400,7 @@ drawn at the wrong place — say so and write the corrected record, since nothin
 already written is ever edited.
 
 Then say what landed, in words, here and not at step 9 — including that it stands
-whatever step 9 decides, because that is the part the user cannot infer and the
-part an append-only log will not let them undo:
+whatever step 9 decides, which an append-only log will not let them undo:
 
 > Escribí `<n>` gotchas en el log de memoria de este repo. Quedan ahí pase lo que
 > pase con los dos archivos: el log es append-only y esto no se deshace. Lo que
@@ -624,22 +459,10 @@ what it is called and nothing invented about it.
 **Development — when the inventory found a way to develop.** Test, lint and build
 commands as declared, and the declared toolchain versions.
 
-**Overview diagram — conditional, and this is the one place a picture earns its
-keep.** It is written **only when the inventory found more than one piece that
-hands off to another**. A single-module library gets no diagram, and neither does
-a repository whose surfaces do not talk to each other. When it is written, it is
-mermaid, boxes and arrows, at the level of what exists and who hands off to
-whom:
-
-- **Every node is a surface the inventory found.** No node for something you
-  reasoned must exist.
-- **Every edge is a hand-off you read** — an import across surfaces, a declared
-  service dependency in `docker-compose.yml`, a client the manifest depends on.
-  An edge you cannot point at is left out rather than drawn faintly; a diagram
-  with a guessed edge in it is read with the same confidence as one without.
-- **No internal call paths, no per-request sequence, no layers within a
-  surface.** That is the densest possible restatement of what the code already
-  carries, and it is what step 5's exclusion list refuses below.
+**Overview diagram — conditional.** It is written **only when the inventory
+found more than one piece that hands off to another**; when it did, read
+[the overview diagram](references/overview-diagram.md) now for what its nodes
+and edges may be.
 
 #### What a README never receives
 
@@ -660,57 +483,17 @@ most often and most expensively:
   them makes the reader unable to tell which sentences describe the repository in
   front of them.
 
-State the reason rather than the list, because a list invites its own edge cases:
-each of these fails the substitution test — every one of them answers a question
-`ask` could answer off the code at the moment of asking, or a question that
-belongs to a surface that already exists.
+Each of these fails the substitution test: it answers a question `ask` could
+answer off the code at the moment of asking, or a question that belongs to a
+surface that already exists.
 
 ### 6 — When a README already exists: regenerate the one section that enumerates surfaces
 
-The section that lists a repository's surfaces is the section that goes stale the
-moment a surface is added, and nothing automates it. That single section is what
-this step regenerates, and — apart from the one case below, where a README
-enumerates no surfaces at all and the user agrees to a new section — it is the
-only thing in an existing README this skill touches.
-
-**Find it by matching against the inventory, never by heading name.** Read the
-existing README's sections and score each one by how many of the inventory's
-surface rows its lines name. The section that names most of them is the one — a
-section naming three or more of them, where no other section names as many, is
-the ordinary signal. It may be called `## Parts`, `## Layout`, `## Structure`,
-`## Repository layout`, `## Packages`, `## What is in here`, or nothing at all —
-it may be a fenced block under a heading about something else. **The procedure
-does not require the heading to be called anything in particular**, because a
-fixed heading name is exactly how a tool ends up regenerating nothing on a
-repository that named its sections differently.
-
-Two outcomes that are not "the section":
-
-- **No section names the surfaces.** Then this README does not enumerate them and
-  there is nothing to regenerate. Say so, offer to add one as a new section, and
-  write it only if the user agrees — that is a new section in their file and it
-  needs the same agreement as a new file.
-- **Two sections score alike.** Say which two and ask. Guessing here rewrites the
-  wrong half of somebody's README.
-
-Then regenerate **that section's content and nothing else**:
-
-- The heading stays exactly as it is, spelling and level included.
-- The prose before and after the section stays exactly as it is, including the
-  paragraphs that reference what the section used to say. If the regenerated
-  content genuinely makes one of those paragraphs false, name it to the user in
-  one line rather than editing it — hard rule 8 holds, and a prose paragraph
-  somebody wrote is theirs to change.
-- The section's existing format is preserved: a fenced two-column block stays a
-  fenced two-column block, a bullet list stays a bullet list, a table stays a
-  table. You are replacing rows, not restyling.
-- Rows already there that still match the inventory keep their existing wording.
-  Rewording a line that was already right produces a diff nobody can review.
-
-Show the replacement as a diff of that section — before and after — in step 9,
-and write it only on agreement. A section regenerated inside a file the skill did
-not author is the change with the highest chance of destroying something, and the
-user seeing the two versions side by side is the only real check on it.
+When step 1 printed `readme-exists`, read
+[a README that already exists](references/existing-readme.md) now: it finds the
+one section that enumerates surfaces by matching the inventory, never by heading
+name, regenerates that section's content and nothing else, and shows it as a
+diff in step 9.
 
 ### 7 — Compose the CLAUDE.md, as a router and nothing more
 
@@ -734,47 +517,37 @@ the code cannot be asked for**, and there are exactly three things:
    memory anchors --kind gotcha --current
    ```
 
-   The pointer and not a copy, for a reason that is the whole design: a copy in
-   this file is unanchored and uncheckable, and the log's copy is anchored and
-   `memory anchors` says whether it still describes the code. Copying it here
-   would create the one thing this system exists to eliminate — a claim about code
-   in a file, with nothing able to tell anybody whether it is still true.
+   The pointer and not a copy: the log's copy is anchored and `memory anchors`
+   says whether it still describes the code, while a copy in this file is a claim
+   about code that nothing can check.
 
    **This pointer is written even when there are no gotchas yet**, which on a
-   fresh repository is the ordinary case. It is what gives them a home for when
-   they appear, and the sentence is honest as written: this is where the
-   constraints for this repository live.
+   fresh repository is the ordinary case: it gives them a home for when they
+   appear.
 
 **What the `CLAUDE.md` does not contain**, stated as flatly as the README's list:
 **no architecture summary and no flow description.** No module map, no "the
 request goes through X then Y", no directory inventory, no layer diagram, no
 mermaid at all, no restatement of the README. Every one of those is a question
-`ask` answers off the code with a `path:line`, and every one of them is wrong
-within a month of being written.
+`ask` answers off the code with a `path:line`, and wrong within a month.
 
-Keep it short enough to be a router — a page, not a document. The length is not
-an arbitrary ceiling: everything past the first page is content that failed the
-substitution test and got written anyway, because the three things above do not
-fill more than that. When it runs long, the fix is deleting what the code could
-have been asked, never trimming the pointer.
+Keep it short enough to be a router — a page, not a document: the three things
+above do not fill more, so what runs past it failed the substitution test. When
+it runs long, the fix is deleting what the code could have been asked, never
+trimming the pointer.
 
 ### 8 — Run the commands check
 
 Every command the produced README cites is compared against the declaration
 inventory, before anything is written, as a step of this invocation.
 
+On the step 6 path, read
+[a README that already exists](references/existing-readme.md) now: there the
+check covers the regenerated section and nothing else.
+
 Take each command string in the composed README — quickstart, usage, development,
 every fenced block — and find the inventory row it came from. Report the result as
 three lists:
-
-**On the step 6 path the check covers the regenerated section and nothing else.**
-The rest of that README is somebody else's writing, hard rule 8 says it is not
-audited, and a command sitting in a quickstart this run never touched is outside
-what this run is answering for. Checking it anyway would make this step exactly
-the automatic doc-vs-code audit the last paragraph of this step says was
-rejected — the only difference being that a human happened to start it. If one of
-those unchecked commands is visibly wrong, hard rule 11 applies: name it in one
-line and leave the next move to the user.
 
 - **Declared** — the command appears in an inventory row, with that row's
   `path:line`. This is the ordinary case and it is what makes the README's
@@ -789,24 +562,19 @@ line and leave the next move to the user.
   > Puede ser correcto y no hay nada acá que lo respalde.
 
 **Unverifiable is not wrong, and the wording matters.** The declared set is
-incomplete by construction: an uncommitted `.env`, a command that lives in
-somebody's shell history, a step in a deployment nobody wrote down. Reporting such
-a command as an error would train the user to ignore the check, which costs more
-than the check buys. What the report has to do is separate the commands with a
-path behind them from the commands without one, and let the person who knows
-decide.
+incomplete by construction — an uncommitted `.env`, a command in somebody's shell
+history — and reporting such a command as an error would train the user to
+ignore the check. Separate the commands with a path behind them from the commands
+without one, and let the person who knows decide.
 
 An unverifiable command has two honest endings: the user confirms it, and it
 becomes a "from the user" row; or nobody can confirm it, and it comes out of the
-README. A command in a quickstart that nobody could confirm is the single worst
-line in a README, because it is the first thing a newcomer runs.
+README, because a quickstart command is the first thing a newcomer runs.
 
 **This check runs here and never automatically.** No hook invokes it, no step of
 `plan`, `work` or `debug` calls it, and it does not become a background audit of
-READMEs this skill did not write. The previous system's version of this was an
-automatic audit of documented claims against machine-derived facts, and it was
-rejected on purpose: an automatic check over prose nobody asked about produces
-findings nobody acts on, every run, forever.
+READMEs this skill did not write. An automatic audit of documented claims was
+rejected on purpose: it produces findings nobody acts on, every run, forever.
 
 ### 9 — Put it in front of the user, write on agreement, and stop
 
@@ -817,9 +585,8 @@ Show the whole thing, in the chat, before anything reaches the disk:
 - The **`CLAUDE.md`** in full.
 - The **commands check**, with its three lists.
 - **The gaps**: what the inventory could not establish, the questions that came
-  back unanswered, the surfaces with no declared entrypoint. This is not an
-  apology paragraph — it is the part the user would otherwise discover by acting
-  on a hole.
+  back unanswered, the surfaces with no declared entrypoint — the part the user
+  would otherwise discover by acting on a hole.
 
 Then ask, once, whether to write. **Silence is not agreement and neither is
 enthusiasm about the content.** An edit they hand back is the decision; take it
@@ -832,10 +599,9 @@ first records into it.
 
 **On a refusal, neither file is written and the run ends there** — no partial
 write, no "I'll leave the CLAUDE.md at least", no file in scratch for later. Say
-what that leaves behind, because it is not nothing: step 4's `gotcha` records are
-on disk and stay there, by the rule stated in that step, and the composed files
-exist only in this conversation. If they want the prose without the files, it is
-already above in the chat.
+what that leaves behind: step 4's `gotcha` records are on disk and stay there, by
+the rule stated in that step, and the composed files exist only in this
+conversation, already above in the chat.
 
 Then stop. If the run turned up work worth doing — a command in CI that no
 manifest declares, a surface with no entrypoint, a `gotcha` whose anchor came back
@@ -845,26 +611,11 @@ them.
 
 ## Key principles
 
-- **A sentence is written only if it answers a question no other surface can be
-  asked.** That is the whole content rule, applied per sentence, and it is what
-  keeps both files small enough to stay true.
-- **Declarations are read; nothing is inferred.** What a manifest, a runner or a
-  CI step literally says can be pointed at by whoever reads the README next. What
-  a repository "probably" does cannot be checked by anybody, ever.
-- **Sections follow the surfaces, never a type.** A repository is allowed to be
-  three things at once, and a procedure that resolves it to one silently documents
-  a third of it.
-- **The traps go in the log, anchored; the files point at them.** A constraint
-  copied into `CLAUDE.md` is uncheckable the moment the code moves. The same
-  constraint in the log with an anchor tells a later session, mechanically,
-  whether it still describes the code.
-- **A command with no path behind it says so.** Unverifiable, not wrong — and
-  never quietly promoted to verified by being printed in a fenced block.
-- **One picture, one level, one place.** An overview of who hands off to whom, in
-  the README, only when there is more than one piece. Everything below that level
-  is the code restating itself.
-- **The target repository is read, not touched.** Two files it asked for and its
-  own log. Not a directory, not a `docs/`, not the typo you noticed on the way
-  past.
-- **It bootstraps and stops.** A human invokes it, it produces two files, and
-  what happens next is theirs to decide.
+- **A sentence is written only if it answers a question no other surface can be asked.**
+- **Declarations are read; nothing is inferred** — what a file says can be pointed at.
+- **Sections follow the surfaces, never a type** — a repository may be three things at once.
+- **The traps go in the log, anchored; the files point at them** — a copy in `CLAUDE.md` is uncheckable once the code moves.
+- **A command with no path behind it says so** — unverifiable, not wrong.
+- **One picture, one level, one place** — who hands off to whom, in the README, only when there is more than one piece.
+- **The target repository is read, not touched** — two files it asked for and its own log.
+- **It bootstraps and stops** — what happens next is the user's to decide.
