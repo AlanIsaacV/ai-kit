@@ -716,6 +716,9 @@ proven by using it.
 stops the work quietly growing: push for two or three entries even when the user
 shrugs.
 
+Once any draft is written — root, parent or executable — read
+[the cold read](references/cold-read.md) now, before step 6's first message.
+
 ### 6 — Show the objective in chat and wait
 
 What the user lets through here is what gets built and graded. `work` in this
@@ -773,6 +776,8 @@ are what matter:
 > sin preguntarte es lo que ya vimos en las suposiciones numeradas. Contame por
 > chat qué está mal — el archivo lo reescribo yo con lo que me digas, no hace falta
 > que lo edites.
+
+Both forms lift the draft's `## Cold read` verbatim above `El draft quedó`/`Escribí`.
 
 Then stop. Do not proceed on silence.
 
